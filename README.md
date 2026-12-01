@@ -55,7 +55,7 @@ By default, only **operators** can use `/handicap`, except in singleplayer where
 | `/handicap clear <players> <handicap\|all\|random>` | Remove a specific handicap, a random handicap, or all handicaps. |
 | `/handicap list <players>` | List the selected players' handicaps. |
 | `/handicap next <players>` | Skip the timer and assign the next random handicap. |
-| `/handicap settings` | Show every setting at once. |
+| `/handicap settings` | Show settings menu. |
 | `/handicap settings stacking [true\|false]` | Enable or disable stacking. When disabled, a new handicap replaces the previous one. `give all` still gives every handicap. |
 | `/handicap settings timer [off\|<minutes>]` | Show the timer, turn it off, or set the interval in minutes. |
 | `/handicap settings max [off\|<count>]` | Limit how many handicaps a player can have. The oldest one is removed when a new one goes over the limit. Off by default. |
@@ -146,43 +146,27 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/configuration.png" alt="Configuration">
 
-All the settings are in one menu. Open it from the gear on the Handicap panel in your inventory, or from the mod list:
-
+**Open the settings menu from the gear on the Handicap panel in your inventory ⚙️**, or from the mod list:
 - **Fabric and Quilt**: install [Mod Menu](https://modrinth.com/mod/modmenu), then select Handicap and click *Configure*.
 - **NeoForge** and **Forge**: open the *Mods* screen, select Handicap and click *Config*.
 
-The menu has three sections:
+You can also edit `config/handicap.json` by hand. On a dedicated server, `handicap.json` of the server decides.
 
-- **Display**: how the handicap list looks on your screen. Only for you.
-- **Game rules**: synchronization, stacking, timer, max, duration and disabled handicaps, saved in the world. Only players who can use `/handicap` can change them, and you need to be in a world.
-- **Server config**: the command permission and the descriptions, saved in `config/handicap.json`. Only the host of a singleplayer world or an operator can change them. On a server, the menu shows the server's settings.
+### **Requirements**
 
-You can also edit `config/handicap.json` by hand (restart the game or server afterwards):
- 
-| Option | Values | Description |
-|---|---|---|
-| `permissionLevel` | `0` or `2` | `2`: only operators can use `/handicap` (default). `0`: everyone can, but without operator permission players can only target themselves. |
-| `showDescriptions` | `true` or `false` | `true` (default): hovering a handicap in the inventory panel shows what it does. `false`: only the name is shown, so you have to find out the effects yourself. |
- 
-On a dedicated server, `handicap.json` of the server decides.
-
-### Requirements
-
-- Minecraft **26.1** or newer, **1.21.1** or **1.20.1** (pick the right Handicap version!)
-- **Fabric** or **Quilt**: [Fabric Loader](https://fabricmc.net/) (latest version recommended) or Quilt Loader, and [Fabric API](https://modrinth.com/mod/fabric-api).
+- Minecraft **26.1** or **newer**, **1.21.1** or **1.20.1** (pick the right Handicap version!)
+- **Fabric** or **Quilt**: [Fabric Loader](https://fabricmc.net/) (latest version recommended) or Quilt Loader, **and** [Fabric API](https://modrinth.com/mod/fabric-api).
 - **NeoForge** (26.x and 1.21.1): [NeoForge](https://neoforged.net/) 26.1.0.19-beta or newer for 26.x, 21.1 for 1.21.1.
 - **Forge** (1.20.1): [Forge](https://files.minecraftforge.net/) 47 or newer.
-- Java 25 for 26.x, Java 21 for 1.21.1, Java 17 for 1.20.1 (the official Minecraft launcher already includes the right one).
 
 Install the mod on the **client**, and also on the **server** if you play multiplayer.
 
-### Installation
-
-1. 💻 Install your loader for the Minecraft version you want to play.
-2. 📥 Download the Handicap mod `.jar` file (and Fabric API).
-3. 📁 Place (both) `.jar` file(s) in your Minecraft `mods` folder.
-4. 🚀 Launch Minecraft using your loader's profile.
-5. 🎉 Enjoy my mod!
+### **Installation**
+1. Install your loader for the Minecraft version you want to play.
+2. Download the Handicap mod `.jar` file (and Fabric API).
+3. Place (both) `.jar` file(s) in your Minecraft `mods` folder.
+4. Launch Minecraft using your loader's profile.
+5. Enjoy my mod!
 
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/contributing.png" alt="Contributing-License">
 
@@ -190,13 +174,13 @@ Bug reports and suggestions are welcome. Please open an [issue](https://github.c
 
 Handicap is released under the [LGPLv3 License](LICENSE).
 
-## **Featured in**
-[![Youtube](https://img.youtube.com/vi/E-tQTPjQ_j8/maxresdefault.jpg)](https://www.youtube.com/watch?v=E-tQTPjQ_j8)
-
-## **Disclaimer**
+## **⚠️ Disclaimer**
 
 This mod is not intended to make fun of or disrespect people with disabilities. I have great respect for people living with disabilities and the challenges they may face.
 
 The purpose of this mod is entertainment, but it can also encourage curiosity and awareness about different disabilities. Like players might come across a condition they have never heard of and decide to learn more about it.
 
 Please remember that the in-game effects are fictional gameplay interpretations and do not necessarily represent the real-life experiences of people with these conditions.
+
+## **Media**
+[![Youtube](https://img.youtube.com/vi/E-tQTPjQ_j8/maxresdefault.jpg)](https://www.youtube.com/watch?v=E-tQTPjQ_j8)
