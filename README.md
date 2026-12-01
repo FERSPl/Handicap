@@ -174,7 +174,7 @@ Bug reports and suggestions are welcome. Please open an [issue](https://github.c
 
 Handicap is released under the [LGPLv3 License](LICENSE).
 
-##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/disclaimer.png" alt="Disclaimer">
+##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/disclaimer.png" alt="Disclaimer" id="disclaimer">
 
 This mod is not intended to make fun of or disrespect people with disabilities. I have great respect for people living with disabilities and the challenges they may face.
 
