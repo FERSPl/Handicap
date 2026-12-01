@@ -142,7 +142,7 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 | 66 | Stiff Neck | `stiff_neck` | You can barely look up or down. |
 | 67 | Double Vision | `double_vision` | You see everything twice, slightly shifted. |
 
-⚠️ Only one screen filter is displayed at a time, with Blind taking priority over Phantom Light, Inverted Vision, Tunnel Vision, Migraine, Color Blind, Visual Agnosia, Double Vision, Myopia, and Hyperopia. [26.1, 26.2, 1.21.1 & 1.20.1]
+❗️ Only one screen filter is displayed at a time, with Blind taking priority over Phantom Light, Inverted Vision, Tunnel Vision, Migraine, Color Blind, Visual Agnosia, Double Vision, Myopia, and Hyperopia. [26.1, 26.2, 1.21.1 & 1.20.1]
 
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/configuration.png" alt="Configuration">
 
@@ -174,7 +174,7 @@ Bug reports and suggestions are welcome. Please open an [issue](https://github.c
 
 Handicap is released under the [LGPLv3 License](LICENSE).
 
-## **⚠️ Disclaimer**
+##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/disclaimer.png" alt="Disclaimer">
 
 This mod is not intended to make fun of or disrespect people with disabilities. I have great respect for people living with disabilities and the challenges they may face.
 
@@ -182,5 +182,5 @@ The purpose of this mod is entertainment, but it can also encourage curiosity an
 
 Please remember that the in-game effects are fictional gameplay interpretations and do not necessarily represent the real-life experiences of people with these conditions.
 
-## **Media**
+##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/media.png" alt="Media">
 [![Youtube](https://img.youtube.com/vi/E-tQTPjQ_j8/maxresdefault.jpg)](https://www.youtube.com/watch?v=E-tQTPjQ_j8)
