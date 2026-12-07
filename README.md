@@ -29,7 +29,7 @@
 
 You can also choose which handicaps to apply using commands, customize the timer, and decide whether handicaps stack.
 
-> Inspired by [Disabilities](https://modrinth.com/mod/disabilities) by OddSense. Handicap is an independent implementation with its own code.
+> Inspired by Disabilities by OddSense. Handicap is an independent implementation with its own code.
 >
 > ⚠️ This mod is not meant to make fun of people with disabilities. Please read the [Disclaimer](#disclaimer).
 
@@ -172,7 +172,8 @@ Install the mod on the **client**, and also on the **server** if you play multip
 
 Bug reports and suggestions are welcome. Please open an [issue](https://github.com/FERSPl/Handicap/issues) in this repository.
 
-Handicap is released under the [LGPLv3 License](LICENSE).
+Handicap source code is released under the [LGPLv3 License](LICENSE).
+Handicap assets are licensed under [All Rights Reserved](LICENSE_ASSETS).
 
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/disclaimer.png" alt="Disclaimer" id="disclaimer">
 
@@ -181,6 +182,3 @@ This mod is not intended to make fun of or disrespect people with disabilities. 
 The purpose of this mod is entertainment, but it can also encourage curiosity and awareness about different disabilities. Like players might come across a condition they have never heard of and decide to learn more about it.
 
 Please remember that the in-game effects are fictional gameplay interpretations and do not necessarily represent the real-life experiences of people with these conditions.
-
-##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/media.png" alt="Media">
-[![Youtube](https://img.youtube.com/vi/E-tQTPjQ_j8/maxresdefault.jpg)](https://www.youtube.com/watch?v=E-tQTPjQ_j8)
