@@ -173,6 +173,7 @@ Install the mod on the **client**, and also on the **server** if you play multip
 Bug reports and suggestions are welcome. Please open an [issue](https://github.com/FERSPl/Handicap/issues) in this repository.
 
 Handicap source code is released under the [LGPLv3 License](LICENSE).
+
 Handicap assets are licensed under [All Rights Reserved](LICENSE_ASSETS).
 
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/disclaimer.png" alt="Disclaimer" id="disclaimer">
