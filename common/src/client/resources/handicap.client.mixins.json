@@ -16,7 +16,8 @@
 		"AbstractClientPlayerMixin",
 		"PlayerInfoMixin",
 		"KeyboardInputMixin",
-		"ClientInputAccessor"
+		"ClientInputAccessor",
+		"LanguageMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

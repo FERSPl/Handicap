@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -55,12 +56,10 @@ public final class HandicapHud {
 			}
 		}
 		boolean timerOn = ClientState.timer >= 0;
-		if (owned.isEmpty() && !timerOn) {
-			return;
-		}
 		Font font = mc.font;
-		int screenWidth = (int) (graphics.guiWidth() / SCALE);
-		int screenHeight = (int) (graphics.guiHeight() / SCALE);
+		float scale = scale(mc);
+		int screenWidth = (int) (graphics.guiWidth() / scale);
+		int screenHeight = (int) (graphics.guiHeight() / scale);
 		int footer = timerOn ? LINE_HEIGHT + 4 : 0;
 		int maxLines = Math.max(1, Math.min(MAX_LINES, (screenHeight - 24 - PADDING * 2 - LINE_HEIGHT - 2 - CARD_PAD * 2 - footer) / LINE_HEIGHT));
 		int more = 0;
@@ -69,19 +68,23 @@ public final class HandicapHud {
 			owned = new ArrayList<>(owned.subList(0, maxLines - 1));
 		}
 
-		String title = "Handicaps (" + (owned.size() + more) + ")";
-		Component timer = InventoryPanel.timerLine();
+		boolean background = HandicapConfig.hudBackground();
+		Component title = bold(Component.literal("Handicaps (" + (owned.size() + more) + ")"), !background);
+		Component timer = bold(InventoryPanel.timerLine(), !background);
 		int width = InventoryPanel.LOGO_SIZE + InventoryPanel.LOGO_GAP + font.width(title);
 		for (Handicap d : owned) {
-			width = Math.max(width, font.width(d.displayName) + InventoryPanel.nameIndent());
+			width = Math.max(width, font.width(bold(d.displayName(), !background)) + InventoryPanel.nameIndent());
 		}
 		if (more > 0) {
-			width = Math.max(width, font.width("+" + more + " more"));
+			width = Math.max(width, font.width(bold(Component.literal("+" + more + " more"), !background)));
+		}
+		if (owned.isEmpty()) {
+			width = Math.max(width, font.width(bold(Component.literal("None"), !background)));
 		}
 		if (timerOn) {
 			width = Math.max(width, font.width(timer));
 		}
-		int lines = owned.size() + (more > 0 ? 1 : 0);
+		int lines = Math.max(1, owned.size() + (more > 0 ? 1 : 0));
 		int inset = PADDING + CARD_PAD;
 		int cardH = CARD_PAD * 2 + lines * LINE_HEIGHT - 1;
 		int boxWidth = width + inset * 2;
@@ -91,17 +94,16 @@ public final class HandicapHud {
 		int x = right ? screenWidth - boxWidth - 4 : 4;
 		int y;
 		if (position.startsWith("top")) {
-			y = right ? (int) (effectIconsHeight(mc) / SCALE) + 4 : 4;
+			y = right ? (int) (effectIconsHeight(mc) / scale) + 4 : 4;
 		} else if (position.startsWith("bottom")) {
 			y = screenHeight - boxHeight - 4;
 		} else {
 			y = (screenHeight - boxHeight) / 2;
 		}
 		y = Math.max(4, y);
-		boolean background = HandicapConfig.hudBackground();
 
 		graphics.pose().pushMatrix();
-		graphics.pose().scale(SCALE, SCALE);
+		graphics.pose().scale(scale, scale);
 		if (background) {
 			InventoryPanel.roundedFill(graphics, x, y, boxWidth, boxHeight, RADIUS, InventoryPanel.HUD_BACKGROUND);
 		}
@@ -113,17 +115,29 @@ public final class HandicapHud {
 			InventoryPanel.roundedFill(graphics, x + PADDING, cardY, boxWidth - PADDING * 2, cardH, RADIUS, InventoryPanel.CARD);
 		}
 		int textY = cardY + CARD_PAD;
+		if (owned.isEmpty()) {
+			graphics.text(font, bold(Component.literal("None"), !background), textX, textY, InventoryPanel.MUTED, !background);
+		}
 		for (Handicap d : owned) {
-			InventoryPanel.entry(graphics, font, Component.literal(d.displayName), textX, textY, InventoryPanel.color(d), !background);
+			InventoryPanel.entry(graphics, font, bold(d.displayName(), !background), textX, textY, InventoryPanel.color(d), !background);
 			textY += LINE_HEIGHT;
 		}
 		if (more > 0) {
-			graphics.text(font, "+" + more + " more", textX, textY, InventoryPanel.MUTED, !background);
+			graphics.text(font, bold(Component.literal("+" + more + " more"), !background), textX, textY, InventoryPanel.MUTED, !background);
 		}
 		if (timerOn) {
 			graphics.text(font, timer, textX, cardY + cardH + 4, InventoryPanel.MUTED, !background);
 		}
 		graphics.pose().popMatrix();
+	}
+
+	private static Component bold(Component text, boolean on) {
+		return on ? text.copy().withStyle(ChatFormatting.BOLD) : text;
+	}
+
+	private static float scale(Minecraft mc) {
+		int chosen = HandicapConfig.hudScale();
+		return chosen == 0 ? SCALE : chosen / (float) mc.getWindow().getGuiScale();
 	}
 
 	private static int effectIconsHeight(Minecraft mc) {
@@ -145,6 +159,12 @@ public final class HandicapHud {
 	public static void tick() {
 		if (ClientState.timer > 0 && !Minecraft.getInstance().isPaused()) {
 			ClientState.timer--;
+		}
+		if (ClientState.takeOpenSettings()) {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.player != null) {
+				mc.gui.setScreen(new HandicapSettingsScreen(null));
+			}
 		}
 		if (toggleKey == null) {
 			return;
