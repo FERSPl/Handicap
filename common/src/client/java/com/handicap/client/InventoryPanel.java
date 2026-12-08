@@ -33,6 +33,7 @@ public final class InventoryPanel {
 	private static final int LINE = 11;
 	private static final int DOT = 7;
 	private static final int GEAR = 7;
+	private static final String SETTINGS = "Settings";
 	private static final String[] GEAR_SHAPE = {
 		"..#.#..",
 		".#####.",
@@ -83,6 +84,7 @@ public final class InventoryPanel {
 	private static int buttonW;
 	private static int gearX;
 	private static int gearY;
+	private static int gearLeft;
 
 	private InventoryPanel() {
 	}
@@ -117,9 +119,9 @@ public final class InventoryPanel {
 				: "Off").withColor(TIME & 0xFFFFFF));
 		boolean canNext = canNext(player);
 
-		int contentW = Math.max(LOGO_SIZE + LOGO_GAP + font.width(title) + 4 + GEAR, Math.max(font.width(timer), font.width(stacking)));
+		int contentW = Math.max(LOGO_SIZE + LOGO_GAP + font.width(title) + 8 + font.width(SETTINGS) + 3 + GEAR, Math.max(font.width(timer), font.width(stacking)));
 		for (Handicap d : owned) {
-			contentW = Math.max(contentW, font.width(hide(d.displayName, hidden)) + nameIndent());
+			contentW = Math.max(contentW, font.width(hide(d.displayName(), hidden && d != Handicap.ANOSOGNOSIA)) + nameIndent());
 		}
 		if (owned.isEmpty()) {
 			contentW = Math.max(contentW, font.width("None"));
@@ -160,9 +162,15 @@ public final class InventoryPanel {
 		g.text(font, title, textX + LOGO_SIZE + LOGO_GAP, y + PADDING + 2, TITLE, false);
 		gearX = x + w - inset - GEAR;
 		gearY = y + PADDING + 2;
-		boolean gearHover = inside(mouseX, mouseY, gearX - 2, gearY - 2, GEAR + 4, GEAR + 4);
+		int labelX = gearX - 3 - font.width(SETTINGS);
+		boolean label = labelX >= textX + LOGO_SIZE + LOGO_GAP + font.width(title) + 6;
+		gearLeft = label ? labelX : gearX;
+		boolean gearHover = inside(mouseX, mouseY, gearLeft - 2, gearY - 2, gearX - gearLeft + GEAR + 4, GEAR + 4);
 		gear(g, gearX, gearY, gearHover ? ACCENT : MUTED);
-		if (gearHover) {
+		if (label) {
+			g.text(font, SETTINGS, labelX, gearY, gearHover ? ACCENT : MUTED, false);
+		}
+		if (gearHover && !label) {
 			g.setTooltipForNextFrame(font, Component.literal("Settings"), mouseX, mouseY);
 		}
 
@@ -184,7 +192,7 @@ public final class InventoryPanel {
 					roundedFill(g, cardX + 2, rowY - 2, cardW - 4, LINE + 1, 2, ROW_HOVER);
 					tooltip(g, font, d, hidden, mouseX, mouseY);
 				}
-				entry(g, font, hide(fit(font, d.displayName, nameMax), hidden), textX, rowY, color(d));
+				entry(g, font, hide(fit(font, d.displayName(), nameMax), hidden && d != Handicap.ANOSOGNOSIA), textX, rowY, color(d));
 			}
 			if (maxScroll > 0) {
 				int trackH = visible * LINE - 2;
@@ -270,7 +278,7 @@ public final class InventoryPanel {
 		if (!shown || !inside(mouseX, mouseY, panelX, panelY, panelW, panelH)) {
 			return false;
 		}
-		if (inside(mouseX, mouseY, gearX - 2, gearY - 2, GEAR + 4, GEAR + 4)) {
+		if (inside(mouseX, mouseY, gearLeft - 2, gearY - 2, gearX - gearLeft + GEAR + 4, GEAR + 4)) {
 			clickSound();
 			Minecraft mc = Minecraft.getInstance();
 			mc.gui.setScreen(new HandicapSettingsScreen(mc.gui.screen()));
@@ -302,15 +310,15 @@ public final class InventoryPanel {
 		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
-	private static String fit(Font font, String text, int maxWidth) {
+	private static Component fit(Font font, Component text, int maxWidth) {
 		if (font.width(text) <= maxWidth) {
 			return text;
 		}
-		return font.plainSubstrByWidth(text, maxWidth - font.width("…")) + "…";
+		return Component.literal(font.plainSubstrByWidth(text.getString(), maxWidth - font.width("…")) + "…");
 	}
 
-	static MutableComponent hide(String text, boolean hidden) {
-		return hidden ? Component.literal(text).withStyle(ChatFormatting.OBFUSCATED) : Component.literal(text);
+	static MutableComponent hide(Component text, boolean hidden) {
+		return hidden ? text.copy().withStyle(ChatFormatting.OBFUSCATED) : text.copy();
 	}
 
 	static int color(Handicap d) {
@@ -322,8 +330,8 @@ public final class InventoryPanel {
 			return;
 		}
 		List<FormattedCharSequence> lines = new ArrayList<>();
-		lines.add(hide(d.displayName, hidden).withColor(color(d) & 0xFFFFFF).getVisualOrderText());
-		lines.addAll(font.split(hide(d.description, hidden).withStyle(ChatFormatting.GRAY), 180));
+		lines.add(hide(d.displayName(), hidden && d != Handicap.ANOSOGNOSIA).withColor(color(d) & 0xFFFFFF).getVisualOrderText());
+		lines.addAll(font.split(hide(d.description(), hidden && d != Handicap.ANOSOGNOSIA).withStyle(ChatFormatting.GRAY), 180));
 		g.setTooltipForNextFrame(font, lines, mouseX, mouseY);
 	}
 

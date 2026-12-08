@@ -21,6 +21,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class HandicapCommands {
@@ -135,7 +136,7 @@ public final class HandicapCommands {
 				return 0;
 			}
 			if (give && HandicapManager.state().isDisabled(single)) {
-				ctx.getSource().sendFailure(Component.literal(single.displayName + " is disabled in this world."));
+				ctx.getSource().sendFailure(single.displayName().copy().append(" is disabled in this world."));
 				return 0;
 			}
 		}
@@ -182,15 +183,19 @@ public final class HandicapCommands {
 				ctx.getSource().sendSuccess(() -> Component.literal("You can't see your handicaps."), false);
 				continue;
 			}
-			StringBuilder sb = new StringBuilder();
+			MutableComponent line = Component.literal(p.getName().getString() + ": ");
+			boolean any = false;
 			for (Handicap d : HandicapManager.state().get(p.getUUID())) {
-				if (sb.length() > 0) {
-					sb.append(", ");
+				if (any) {
+					line.append(", ");
 				}
-				sb.append(d.displayName);
+				line.append(d.displayName());
+				any = true;
 			}
-			final String text = p.getName().getString() + ": " + (sb.length() == 0 ? "no handicap" : sb);
-			ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+			if (!any) {
+				line.append("no handicap");
+			}
+			ctx.getSource().sendSuccess(() -> line, false);
 		}
 		return targets.size();
 	}
@@ -238,11 +243,15 @@ public final class HandicapCommands {
 		if (!ready(ctx)) {
 			return 0;
 		}
+		ServerPlayer player = ctx.getSource().getPlayer();
+		if (player != null && HandicapManager.openSettings(player)) {
+			return 1;
+		}
 		HandicapState s = HandicapManager.state();
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
 		String max = s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
-		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration;
+		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Permanent effects: " + s.permanentEffects() + " | Max: " + max + " | Duration: " + duration;
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
 		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration>"), false);
 		return 1;

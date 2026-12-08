@@ -38,7 +38,8 @@ You can also choose which handicaps to apply using commands, customize the timer
 - 🎭 **67 unique handicaps** that change the way you play.
 - ⏳ **A new random handicap every 10 minutes**, with stacking, max and duration all adjustable in the settings menu.
 - 🔗 **Synchronization** — turn it on and every player shares the same handicaps: when one gets or loses a handicap, everyone does.
-- 🎒 **Inventory panel and on-screen list** — see your handicaps, what they do and the time left. The backtick (`) key opens the settings.
+- 🎒 **Inventory panel and on-screen list** — see your handicaps, what they do and the time left. The backtick (`) key or `/handicap settings` opens the settings.
+- 🌍 **Translated** into English, French and Spanish. The mod follows your Minecraft language, or you can pick one in the settings.
 - ♿ **Wheelchair** — 8 coal around an iron nugget. Place it and right-click to drive, handy with `paraplegia` or `amputated_leg`.
 - 💬 **Commands** to give, clear and list handicaps.
 - 💾 **Saved per world** and 🌐 **multiplayer ready** (install on client and server).
@@ -85,7 +86,7 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 | 9 | OCD | `ocd` | You must obey compulsions or you will get punish. |
 | 10 | Amputated Offhand | `amputated_offhand` | Your offhand is gone. |
 | 11 | Amputated Leg | `amputated_leg` | You must jump to move around. |
-| 12 | Dyslexia | `dyslexia` | You can't read. |
+| 12 | Dyslexia | `dyslexia` | You can't read: words are scrambled and numbers are unreadable. |
 | 13 | Short | `short` | You are smaller and your reach is shorter. |
 | 14 | Dementia | `dementia` | Items move around in your inventory. |
 | 15 | Asthma | `asthma` | Sprinting for too long leaves you out of breath. |

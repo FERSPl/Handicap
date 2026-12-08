@@ -14,7 +14,14 @@ public class DyslexiaMenuTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getServer().runCommand("handicap settings timer off");
 			world.getServer().runCommand("handicap give @a dyslexia");
+			world.getServer().runCommand("gamemode survival @a");
+			world.getServer().runCommand("xp set @a 27 levels");
 			context.waitTicks(30);
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F3);
+			context.waitTicks(5);
+			context.takeScreenshot("dyslexia-f3-xp");
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F3);
+			context.waitTicks(5);
 			context.setScreen(() -> new PauseScreen(true));
 			context.waitTicks(5);
 			context.takeScreenshot("dyslexia-pause-with");

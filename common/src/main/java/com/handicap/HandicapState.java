@@ -24,6 +24,7 @@ public final class HandicapState {
 	private static final class Data {
 		boolean timerEnabled = true;
 		boolean stacking = true;
+		boolean permanentEffects = true;
 		boolean sync = false;
 		List<String> disabled = new ArrayList<>();
 		int timerSeconds = 600;
@@ -40,6 +41,7 @@ public final class HandicapState {
 	private final Path file;
 	private boolean timerEnabled = true;
 	private boolean stacking = true;
+	private boolean permanentEffects = true;
 	private boolean sync = false;
 	private final EnumSet<Handicap> disabled = EnumSet.noneOf(Handicap.class);
 	private int timerSeconds = 600;
@@ -65,6 +67,7 @@ public final class HandicapState {
 				if (data != null) {
 					state.timerEnabled = data.timerEnabled;
 					state.stacking = data.stacking;
+					state.permanentEffects = data.permanentEffects;
 					state.sync = data.sync;
 					if (data.disabled != null) {
 						for (String id : data.disabled) {
@@ -131,6 +134,7 @@ public final class HandicapState {
 		Data data = new Data();
 		data.timerEnabled = timerEnabled;
 		data.stacking = stacking;
+		data.permanentEffects = permanentEffects;
 		data.sync = sync;
 		for (Handicap d : disabled) {
 			data.disabled.add(d.id);
@@ -314,6 +318,14 @@ public final class HandicapState {
 
 	public void setStacking(boolean stacking) {
 		this.stacking = stacking;
+	}
+
+	public boolean permanentEffects() {
+		return permanentEffects;
+	}
+
+	public void setPermanentEffects(boolean permanentEffects) {
+		this.permanentEffects = permanentEffects;
 	}
 
 	public boolean timerEnabled() {

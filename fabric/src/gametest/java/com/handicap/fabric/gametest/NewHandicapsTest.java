@@ -45,6 +45,10 @@ public class NewHandicapsTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.takeScreenshot("double-vision");
 			world.getServer().runCommand("handicap clear @a");
+			world.getServer().runCommand("handicap give @a scoliosis");
+			context.waitTicks(40);
+			context.takeScreenshot("scoliosis");
+			world.getServer().runCommand("handicap clear @a");
 			world.getServer().runCommand("handicap give @a flatulence");
 			world.getServer().runCommand("playsound handicap:flatulence player @a ~ ~ ~");
 			context.waitTicks(20);

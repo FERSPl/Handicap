@@ -33,10 +33,22 @@ public final class ClientState {
 		return (flags & 32) != 0;
 	}
 
+	public static final int OPEN_SETTINGS = 128;
+	private static boolean openSettings;
+
+	public static boolean takeOpenSettings() {
+		boolean value = openSettings;
+		openSettings = false;
+		return value;
+	}
+
 	public static void apply(com.handicap.SyncPayload payload) {
 		mask = payload.mask();
 		mask2 = payload.mask2();
-		flags = payload.flags();
+		flags = payload.flags() & ~OPEN_SETTINGS;
+		if ((payload.flags() & OPEN_SETTINGS) != 0) {
+			openSettings = true;
+		}
 		timer = payload.timer();
 		interval = payload.interval();
 		maxHandicaps = payload.maxHandicaps();
@@ -55,6 +67,10 @@ public final class ClientState {
 
 	public static boolean showDescriptions() {
 		return (flags & 4) != 0;
+	}
+
+	public static boolean permanentEffects() {
+		return (flags & 256) == 0;
 	}
 
 	public static boolean stacking() {

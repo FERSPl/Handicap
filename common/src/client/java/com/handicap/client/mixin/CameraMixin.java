@@ -1,7 +1,7 @@
 package com.handicap.client.mixin;
 
 import com.handicap.Handicap;
-import com.handicap.client.ClientState;
+import com.handicap.client.ScreenEpisodes;
 
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Final;
@@ -21,7 +21,7 @@ public abstract class CameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"), require = 0)
 	private void handicap$tilt(CallbackInfo ci) {
-		if (ClientState.has(Handicap.SCOLIOSIS)) {
+		if (ScreenEpisodes.shows(Handicap.SCOLIOSIS)) {
 			this.rotation.rotateZ((float) Math.toRadians(12.0));
 		}
 	}

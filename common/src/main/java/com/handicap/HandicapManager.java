@@ -1,5 +1,6 @@
 package com.handicap;
 
+import com.handicap.client.ClientState;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -88,6 +89,7 @@ public final class HandicapManager {
 		int lastLimbs = -1;
 		int wheelchairHint;
 		int announceHold;
+		SyncPayload lastSync;
 	}
 
 	private HandicapManager() {
@@ -171,6 +173,7 @@ public final class HandicapManager {
 		List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 		switch (key) {
 			case "stacking" -> state.setStacking(value == 1);
+			case "permanent" -> state.setPermanentEffects(value == 1);
 			case "timer" -> {
 				if (value <= 0) {
 					state.setTimerEnabled(false);
@@ -288,7 +291,7 @@ public final class HandicapManager {
 	}
 
 	private static void announceNew(ServerPlayer p, Handicap d) {
-		announce(p, Component.literal(d.displayName).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+		announce(p, Component.translatableWithFallback("handicap.message.new", "Life gave you %s", d.displayName().copy().withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
 		if (HandicapContent.newHandicapSound() != null) {
 			p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(HandicapContent.newHandicapSound()),
@@ -301,7 +304,7 @@ public final class HandicapManager {
 			return false;
 		}
 		if (announce && !state.has(p.getUUID(), Handicap.ANOSOGNOSIA)) {
-			announce(p, Component.literal("Handicap removed: " + d.displayName).withStyle(ChatFormatting.GREEN));
+			announce(p, Component.translatableWithFallback("handicap.message.removed", "Handicap removed: %s", d.displayName()).withStyle(ChatFormatting.GREEN));
 		}
 		refresh(p);
 		if (state.sync() && !syncing && server != null) {
@@ -620,10 +623,11 @@ public final class HandicapManager {
 			}
 		}
 		int flags = (HandicapConfig.permissionLevel() == 0 ? 64 : 0) | (state.sync() ? 32 : 0) | (rt.ocdType != 0 ? 16 : 0) | (seizing ? 1 : 0) | (rt.narcoSeconds > 0 ? 2 : 0) | (HandicapConfig.showDescriptions() ? 4 : 0)
-			| (state.stacking() ? 8 : 0);
+			| (state.stacking() ? 8 : 0) | (state.permanentEffects() ? 0 : 256);
 		int timer = state.timerEnabled() ? state.ticksRemaining() : -1;
 		if (HandicapMod.platform().canSend(p)) {
-			HandicapMod.platform().send(p, new SyncPayload(mask, mask2, flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), off, off2));
+			rt.lastSync = new SyncPayload(mask, mask2, flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), off, off2);
+			HandicapMod.platform().send(p, rt.lastSync);
 		}
 
 		int limbs = limbsFor(p, set);
@@ -856,6 +860,17 @@ public final class HandicapManager {
 			}
 		}
 		return solid >= 52;
+	}
+
+	public static boolean openSettings(ServerPlayer p) {
+		Runtime rt = RUNTIME.get(p.getUUID());
+		if (rt == null || rt.lastSync == null || !HandicapMod.platform().canSend(p)) {
+			return false;
+		}
+		SyncPayload s = rt.lastSync;
+		HandicapMod.platform().send(p, new SyncPayload(s.mask(), s.mask2(), s.flags() | ClientState.OPEN_SETTINGS, s.timer(), s.interval(),
+			s.maxHandicaps(), s.duration(), s.disabled(), s.disabled2()));
+		return true;
 	}
 
 	private static void announce(ServerPlayer p, Component message) {
