@@ -30,6 +30,32 @@ public final class ClientEffects {
 	private static int wobbleTick = 0;
 	private static Boolean savedSubtitles = null;
 	private static ResourceLocation currentEffect = null;
+
+	private static java.lang.reflect.Method optifineShadersCheck;
+	private static boolean optifineChecked;
+
+	private static boolean optifineShaders() {
+		if (!optifineChecked) {
+			optifineChecked = true;
+			try {
+				optifineShadersCheck = Class.forName("net.optifine.Config").getMethod("isShaders");
+			} catch (ReflectiveOperationException | LinkageError e) {
+				optifineShadersCheck = null;
+			}
+		}
+		if (optifineShadersCheck == null) {
+			return false;
+		}
+		try {
+			return (Boolean) optifineShadersCheck.invoke(null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	public static boolean filterActive() {
+		return currentEffect != null;
+	}
 	private static int effectTicks = 0;
 	private static CameraType lastCameraType = null;
 	private static int migraineTicks = 0;
@@ -147,6 +173,8 @@ public final class ClientEffects {
 		ResourceLocation desired = null;
 		if (flashTicks > 0) {
 			desired = glowEffect(flashTicks);
+		} else if (ClientState.has(Handicap.BLIND) && optifineShaders()) {
+			desired = BLIND_EFFECT;
 		} else if (ClientState.has(Handicap.DEREALIZATION)) {
 			desired = DEREALIZATION_EFFECT;
 		} else if (ClientState.has(Handicap.INVERTED_VISION)) {

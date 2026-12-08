@@ -9,9 +9,11 @@ import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import net.minecraft.util.FormattedCharSink;
+
 
 public final class DyslexiaText {
-	private static final Pattern WORD = Pattern.compile("(?<![\\p{L}\\p{N}\u00a7])(?:\\p{L}{3,}|\\d+)(?![\\p{L}\\p{N}])");
+	private static final Pattern WORD = Pattern.compile("(?<![\\p{L}\\p{N}\u00a7])\\p{L}{3,}(?![\\p{L}\\p{N}])");
 
 	private static final Map<String, String> CACHE = Collections.synchronizedMap(
 		new LinkedHashMap<String, String>(256, 0.75f, true) {
@@ -36,6 +38,14 @@ public final class DyslexiaText {
 		return cached;
 	}
 
+	public static FormattedCharSink digits(FormattedCharSink sink) {
+		if (sink == null || !ClientState.has(Handicap.DYSLEXIA)) {
+			return sink;
+		}
+		return (position, style, codePoint) -> sink.accept(position,
+			Character.isDigit(codePoint) ? style.withObfuscated(true) : style, codePoint);
+	}
+
 	private static String scramble(String text) {
 		Matcher m = WORD.matcher(text);
 		StringBuilder out = new StringBuilder();
@@ -45,9 +55,8 @@ public final class DyslexiaText {
 			String word = m.group();
 			char[] chars = word.toCharArray();
 			Random rnd = new Random(word.hashCode());
-			boolean number = word.chars().allMatch(Character::isDigit);
-			for (int i = chars.length - 1; i > (number ? 0 : 1); i--) {
-				int j = number ? rnd.nextInt(i + 1) : 1 + rnd.nextInt(i);
+			for (int i = chars.length - 1; i > 1; i--) {
+				int j = 1 + rnd.nextInt(i);
 				char tmp = chars[i];
 				chars[i] = chars[j];
 				chars[j] = tmp;

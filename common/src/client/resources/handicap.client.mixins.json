@@ -18,7 +18,9 @@
 		"GameRendererAccessor",
 		"StiffNeckMixin",
 		"GameRendererTiltMixin",
-		"MultiPlayerGameModeMixin"
+		"PostEffectFallbackMixin",
+		"MultiPlayerGameModeMixin",
+		"LanguageMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
