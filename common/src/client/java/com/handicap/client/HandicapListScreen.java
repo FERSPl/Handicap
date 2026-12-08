@@ -37,7 +37,7 @@ public class HandicapListScreen extends Screen {
 			Handicap d = all[scroll + i];
 			Button.Builder builder = Button.builder(Component.empty(), b -> HandicapSettingsScreen.send("disable:" + d.id, ClientState.disabled(d) ? 0 : 1))
 				.bounds(this.width / 2 - 120, TOP + i * ROW, 240, 20)
-				.tooltip(Tooltip.create(edit ? d.description() : Component.literal("You don't have the permission to change this")));
+				.tooltip(Tooltip.create(edit ? d.description() : Component.literal("You need operator permission to change this.")));
 			Button button = addRenderableWidget(builder.build());
 			button.active = edit;
 			rows.add(button);
