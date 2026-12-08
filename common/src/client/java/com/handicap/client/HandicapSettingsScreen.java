@@ -48,7 +48,7 @@ public class HandicapSettingsScreen extends Screen {
 		boolean editRules = inWorld && InventoryPanel.canNext(this.minecraft.player);
 		boolean admin = !inWorld || this.minecraft.hasSingleplayerServer()
 			|| this.minecraft.player.hasPermissions(2);
-		String locked = inWorld ? " You don't have the permission to change this." : " Join a world to change this.";
+		String locked = inWorld ? "You need operator permission to change this." : "Join a world to change this.";
 		this.inWorld = inWorld;
 		this.editRules = editRules;
 		position = background = list = hud = scale = language = null;
@@ -108,7 +108,7 @@ public class HandicapSettingsScreen extends Screen {
 				b -> send("duration", next(DURATION, ClientState.duration)));
 			Button disabled = addRenderableWidget(Button.builder(Component.literal("Disabled handicaps..."), b -> this.minecraft.setScreen(new HandicapListScreen(this)))
 				.bounds(left + 160, y, 150, 20)
-				.tooltip(tip("Choose which handicaps can never be given in this world." + (inWorld ? "" : " Join a world to change this."))).build());
+				.tooltip(tip(inWorld ? "Choose which handicaps can never be given in this world." : "Join a world to change this.")).build());
 			disabled.active = inWorld;
 			y += 24;
 			if (!inWorld) {
@@ -119,7 +119,7 @@ public class HandicapSettingsScreen extends Screen {
 				note = "These rules apply to everyone in this world.";
 			}
 		} else {
-			permission = rule(admin, " Only the host or an operator can change this.", left, y,
+			permission = rule(admin, "Only the host or an operator can change this.", left, y,
 				"Who can use /handicap and change the game rules: operators only, or every player. Saved in handicap.json.",
 				b -> {
 					if (inWorld) {
@@ -129,7 +129,7 @@ public class HandicapSettingsScreen extends Screen {
 						HandicapConfig.save();
 					}
 				});
-			descriptions = rule(admin, " Only the host or an operator can change this.", left + 160, y,
+			descriptions = rule(admin, "Only the host or an operator can change this.", left + 160, y,
 				"Show what a handicap does when hovering it in the inventory. Saved in handicap.json.",
 				b -> {
 					if (inWorld) {
@@ -153,7 +153,7 @@ public class HandicapSettingsScreen extends Screen {
 
 	private Button rule(boolean edit, String locked, int x, int y, String help, Button.OnPress press) {
 		Button.Builder builder = Button.builder(Component.empty(), press).bounds(x, y, 150, 20)
-			.tooltip(tip(edit ? help : help + locked));
+			.tooltip(tip(edit ? help : locked));
 		Button button = addRenderableWidget(builder.build());
 		button.active = edit;
 		return button;
