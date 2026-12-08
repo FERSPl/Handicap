@@ -38,7 +38,7 @@ You can also choose which handicaps to apply using commands, customize the timer
 - 🎭 **67 unique handicaps** that change the way you play.
 - ⏳ **A new random handicap every 10 minutes**, with stacking, max and duration all adjustable in the settings menu.
 - 🔗 **Synchronization** — turn it on and every player shares the same handicaps: when one gets or loses a handicap, everyone does.
-- 🎒 **Inventory panel and on-screen list** — see your handicaps, what they do and the time left. The backtick (`) key or `/handicap settings` opens the settings.
+- 🎒 **Inventory panel and on-screen list** — see your handicaps, what they do and the time left. The backtick (`) key or */handicap settings* opens the settings.
 - 🌍 **Translated** into English, French and Spanish. The mod follows your Minecraft language, or you can pick one in the settings.
 - ♿ **Wheelchair** — 8 coal around an iron nugget. Place it and right-click to drive, handy with `paraplegia` or `amputated_leg`.
 - 💬 **Commands** to give, clear and list handicaps.
@@ -56,7 +56,7 @@ By default, only **operators** can use `/handicap`, except in singleplayer where
 | `/handicap clear <players> <handicap\|all\|random>` | Remove a specific handicap, a random handicap, or all handicaps. |
 | `/handicap list <players>` | List the selected players' handicaps. |
 | `/handicap next <players>` | Skip the timer and assign the next random handicap. |
-| `/handicap settings` | Show settings menu. |
+| `/handicap settings` | Open settings menu. |
 | `/handicap settings stacking [true\|false]` | Enable or disable stacking. When disabled, a new handicap replaces the previous one. `give all` still gives every handicap. |
 | `/handicap settings timer [off\|<minutes>]` | Show the timer, turn it off, or set the interval in minutes. |
 | `/handicap settings max [off\|<count>]` | Limit how many handicaps a player can have. The oldest one is removed when a new one goes over the limit. Off by default. |
