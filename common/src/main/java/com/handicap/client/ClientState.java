@@ -69,10 +69,6 @@ public final class ClientState {
 		return (flags & 4) != 0;
 	}
 
-	public static boolean permanentEffects() {
-		return (flags & 256) == 0;
-	}
-
 	public static boolean stacking() {
 		return (flags & 8) != 0;
 	}

@@ -251,7 +251,7 @@ public final class HandicapCommands {
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
 		String max = s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
-		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Permanent effects: " + s.permanentEffects() + " | Max: " + max + " | Duration: " + duration;
+		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration;
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
 		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration>"), false);
 		return 1;

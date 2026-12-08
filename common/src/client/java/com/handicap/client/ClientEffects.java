@@ -80,14 +80,12 @@ public final class ClientEffects {
 			flashTicks = 0;
 			migraineTicks = 0;
 			lastSlot = -1;
-			ScreenEpisodes.reset();
 			return;
 		}
 		CameraType cameraType = mc.options.getCameraType();
 		boolean cameraChanged = lastCameraType != null && cameraType != lastCameraType;
 		lastCameraType = cameraType;
 		RandomSource rnd = p.getRandom();
-		ScreenEpisodes.tick(rnd);
 		Prosopagnosia.tick(mc);
 		refreshText(mc, ClientState.has(Handicap.DYSLEXIA) || Prosopagnosia.active());
 
@@ -144,10 +142,10 @@ public final class ClientEffects {
 		}
 
 		List<Identifier> desired = new ArrayList<>();
-		if (ScreenEpisodes.shows(Handicap.INVERTED_VISION)) {
+		if (ClientState.has(Handicap.INVERTED_VISION)) {
 			desired.add(FLIP_EFFECT);
 		}
-		if (ScreenEpisodes.shows(Handicap.DEREALIZATION)) {
+		if (ClientState.has(Handicap.DEREALIZATION)) {
 			desired.add(DEREALIZATION_EFFECT);
 		}
 		if (ClientState.has(Handicap.COLOR_BLIND)) {
@@ -156,16 +154,16 @@ public final class ClientEffects {
 		if (ClientState.has(Handicap.VISUAL_AGNOSIA)) {
 			desired.add(AGNOSIA_EFFECT);
 		}
-		if (ScreenEpisodes.shows(Handicap.DOUBLE_VISION)) {
+		if (ClientState.has(Handicap.DOUBLE_VISION)) {
 			desired.add(DOUBLE_VISION_EFFECT);
 		}
-		if (ScreenEpisodes.shows(Handicap.MYOPIA)) {
+		if (ClientState.has(Handicap.MYOPIA)) {
 			desired.add(MYOPIA_EFFECT);
 		}
 		if (ClientState.has(Handicap.HYPEROPIA)) {
 			desired.add(HYPEROPIA_EFFECT);
 		}
-		if (ScreenEpisodes.shows(Handicap.TUNNEL_VISION)) {
+		if (ClientState.has(Handicap.TUNNEL_VISION)) {
 			desired.add(TUNNEL_EFFECT);
 		}
 		if (migraineTicks > 0) {

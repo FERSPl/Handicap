@@ -31,7 +31,6 @@ public class HandicapSettingsScreen extends Screen {
 	private Button timer;
 	private Button max;
 	private Button duration;
-	private Button permanent;
 	private Button descriptions;
 	private Button permission;
 	private boolean inWorld;
@@ -54,7 +53,7 @@ public class HandicapSettingsScreen extends Screen {
 		this.inWorld = inWorld;
 		this.editRules = editRules;
 		position = background = list = hud = scale = language = null;
-		sync = stacking = timer = max = duration = permanent = permission = descriptions = null;
+		sync = stacking = timer = max = duration = permission = descriptions = null;
 		int y = Math.max(32, this.height / 2 - 70);
 		String[] tabs = {"Display", "Game rules", "Server"};
 		for (int i = 0; i < tabs.length; i++) {
@@ -112,9 +111,6 @@ public class HandicapSettingsScreen extends Screen {
 				.bounds(left + 160, y, 150, 20)
 				.tooltip(tip(inWorld ? "Choose which handicaps can never be given in this world." : "Join a world to change this.")).build());
 			disabled.active = inWorld;
-			y += 22;
-			permanent = rule(editRules, locked, left, y, "On: screen handicaps (inverted vision, tunnel vision, scoliosis, double vision, myopia, derealization) last all the time. Off: they come in episodes of a few seconds.",
-				b -> send("permanent", ClientState.permanentEffects() ? 0 : 1));
 			y += 24;
 			if (!inWorld) {
 				note = "Join a world to change the game rules.";
@@ -185,7 +181,6 @@ public class HandicapSettingsScreen extends Screen {
 		}
 		label(max, "Max", ClientState.maxHandicaps <= 0 ? "Off" : String.valueOf(ClientState.maxHandicaps));
 		label(duration, "Duration", time(ClientState.duration));
-		label(permanent, "Permanent effects", ClientState.permanentEffects() ? "On" : "Off");
 		boolean player = inWorld ? ClientState.permissionPlayer() : HandicapConfig.permissionLevel() == 0;
 		label(permission, "Permission", player ? "Player" : "Operator");
 		boolean shown = inWorld ? ClientState.showDescriptions() : HandicapConfig.showDescriptions();

@@ -173,7 +173,6 @@ public final class HandicapManager {
 		List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 		switch (key) {
 			case "stacking" -> state.setStacking(value == 1);
-			case "permanent" -> state.setPermanentEffects(value == 1);
 			case "timer" -> {
 				if (value <= 0) {
 					state.setTimerEnabled(false);
@@ -623,7 +622,7 @@ public final class HandicapManager {
 			}
 		}
 		int flags = (HandicapConfig.permissionLevel() == 0 ? 64 : 0) | (state.sync() ? 32 : 0) | (rt.ocdType != 0 ? 16 : 0) | (seizing ? 1 : 0) | (rt.narcoSeconds > 0 ? 2 : 0) | (HandicapConfig.showDescriptions() ? 4 : 0)
-			| (state.stacking() ? 8 : 0) | (state.permanentEffects() ? 0 : 256);
+			| (state.stacking() ? 8 : 0);
 		int timer = state.timerEnabled() ? state.ticksRemaining() : -1;
 		if (HandicapMod.platform().canSend(p)) {
 			rt.lastSync = new SyncPayload(mask, mask2, flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), off, off2);
