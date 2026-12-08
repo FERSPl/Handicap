@@ -37,7 +37,7 @@ public class HandicapListScreen extends Screen {
 			Handicap d = all[scroll + i];
 			Button.Builder builder = Button.builder(Component.empty(), b -> HandicapSettingsScreen.send("disable:" + d.id, ClientState.disabled(d) ? 0 : 1))
 				.bounds(this.width / 2 - 120, TOP + i * ROW, 240, 20)
-				.tooltip(Tooltip.create(Component.literal(edit ? d.description : "You don't have the permission to change this")));
+				.tooltip(Tooltip.create(edit ? d.description() : Component.literal("You don't have the permission to change this")));
 			Button button = addRenderableWidget(builder.build());
 			button.active = edit;
 			rows.add(button);
@@ -52,7 +52,7 @@ public class HandicapListScreen extends Screen {
 		for (int i = 0; i < rows.size(); i++) {
 			Handicap d = all[scroll + i];
 			boolean off = ClientState.disabled(d);
-			rows.get(i).setMessage(Component.literal(d.displayName + ": ")
+			rows.get(i).setMessage(d.displayName().copy().append(": ")
 				.append(Component.literal(off ? "Disabled" : "Enabled").withStyle(off ? ChatFormatting.RED : ChatFormatting.GREEN)));
 		}
 	}

@@ -17,6 +17,9 @@ public final class HandicapConfig {
 	public static final List<String> HUD_POSITIONS = List.of(
 		"top_left", "top_right", "middle_right", "bottom_right", "bottom_left", "middle_left");
 	private static final int DEFAULT_HUD_POSITION = 2;
+	public static final int MAX_HUD_SCALE = 6;
+	public static final List<String> LANGUAGES = List.of("auto", "en_us", "fr_fr", "es_es");
+	private static final List<String> LANGUAGE_NAMES = List.of("Auto", "English", "Fran\u00e7ais", "Espa\u00f1ol");
 
 	private static final class Data {
 		String info = "permissionLevel: 0 = everyone can use /handicap, 2 = operators only. "
@@ -25,13 +28,17 @@ public final class HandicapConfig {
 			+ "showDescriptions: false hides the handicap descriptions shown when hovering a handicap in the inventory. "
 			+ "coloredNames: true writes handicap names in their color instead of showing a colored dot. "
 			+ "hudPosition: where the in-game list sits (" + String.join(", ", HUD_POSITIONS) + "). "
-			+ "hudBackground: false removes the dark background behind the in-game list.";
+			+ "hudBackground: false removes the dark background behind the in-game list. "
+			+ "hudScale: size of the in-game list, 0 = auto (follows the Minecraft GUI scale), 1 to " + MAX_HUD_SCALE + " = fixed size. "
+			+ "language: language of the handicap names and descriptions (" + String.join(", ", LANGUAGES) + "), auto follows the Minecraft language.";
 		int permissionLevel = 2;
 		boolean showDescriptions = true;
 		boolean coloredNames = true;
 		String hudPosition = HUD_POSITIONS.get(DEFAULT_HUD_POSITION);
 		boolean hudBackground = true;
 		boolean hudShown = true;
+		int hudScale = 0;
+		String language = "auto";
 	}
 
 	private static int permissionLevel = 2;
@@ -40,6 +47,8 @@ public final class HandicapConfig {
 	private static int hudPosition = DEFAULT_HUD_POSITION;
 	private static boolean hudBackground = true;
 	private static boolean hudShown = true;
+	private static int hudScale = 0;
+	private static int language = 0;
 	private static Path file;
 
 	private HandicapConfig() {
@@ -59,6 +68,8 @@ public final class HandicapConfig {
 						hudPosition = index < 0 ? DEFAULT_HUD_POSITION : index;
 						hudBackground = data.hudBackground;
 						hudShown = data.hudShown;
+						hudScale = Math.max(0, Math.min(MAX_HUD_SCALE, data.hudScale));
+						language = Math.max(0, LANGUAGES.indexOf(data.language));
 					}
 				}
 			} else {
@@ -102,6 +113,8 @@ public final class HandicapConfig {
 			data.hudPosition = HUD_POSITIONS.get(hudPosition);
 			data.hudBackground = hudBackground;
 			data.hudShown = hudShown;
+			data.hudScale = hudScale;
+			data.language = LANGUAGES.get(language);
 			Files.writeString(file, GSON.toJson(data));
 		} catch (Exception e) {
 			HandicapMod.LOGGER.error("Could not write {}", file, e);
@@ -130,6 +143,26 @@ public final class HandicapConfig {
 
 	public static void setHudShown(boolean value) {
 		hudShown = value;
+	}
+
+	public static String language() {
+		return LANGUAGES.get(language);
+	}
+
+	public static String languageName() {
+		return LANGUAGE_NAMES.get(language);
+	}
+
+	public static void cycleLanguage(int step) {
+		language = Math.floorMod(language + step, LANGUAGES.size());
+	}
+
+	public static int hudScale() {
+		return hudScale;
+	}
+
+	public static void cycleHudScale(int step) {
+		hudScale = Math.floorMod(hudScale + step, MAX_HUD_SCALE + 1);
 	}
 
 	public static boolean hudBackground() {

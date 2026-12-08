@@ -16,7 +16,8 @@
 		"KeyboardInputMixin",
 		"GameRendererAccessor",
 		"StiffNeckMixin",
-		"GameRendererTiltMixin"
+		"GameRendererTiltMixin",
+		"LanguageMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
