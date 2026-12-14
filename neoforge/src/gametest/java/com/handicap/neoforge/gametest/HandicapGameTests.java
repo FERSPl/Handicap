@@ -91,6 +91,23 @@ public class HandicapGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = EMPTY, batch = "handicap_death")
+	public static void keepOnDeath(GameTestHelper helper) {
+		ServerPlayer player = reset(helper);
+		HandicapState state = HandicapManager.state();
+		helper.assertTrue(state.keepOnDeath(), "keep on death is not on by default");
+		HandicapManager.give(player, Handicap.INSOMNIA, true);
+		player.die(helper.getLevel().damageSources().genericKill());
+		expect(helper, player, 1, "death with keep on death on");
+		state.setKeepOnDeath(false);
+		player.setHealth(player.getMaxHealth());
+		HandicapManager.give(player, Handicap.ARTHRITIS, true);
+		player.die(helper.getLevel().damageSources().genericKill());
+		state.setKeepOnDeath(true);
+		expect(helper, player, 0, "death with keep on death off");
+		helper.succeed();
+	}
+
 	@GameTest(template = EMPTY, batch = "handicap_duration", timeoutTicks = 300)
 	public static void durationWearsOff(GameTestHelper helper) {
 		ServerPlayer player = reset(helper);

@@ -15,6 +15,7 @@
 		"PlayerInfoMixin",
 		"KeyboardInputMixin",
 		"GameRendererAccessor",
+		"GameRendererStackMixin",
 		"StiffNeckMixin",
 		"GameRendererTiltMixin",
 		"LanguageMixin"
