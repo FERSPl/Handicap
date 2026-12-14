@@ -68,9 +68,30 @@ public final class ClientEffects {
 	private ClientEffects() {
 	}
 
+	private static int joinTicks;
+
+	public static boolean serverHasMod() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player == null || mc.hasSingleplayerServer() || ClientState.synced();
+	}
+
+	private static void checkServer(Minecraft mc, LocalPlayer p) {
+		if (joinTicks < 0) {
+			return;
+		}
+		if (serverHasMod()) {
+			joinTicks = -1;
+		} else if (++joinTicks >= 100) {
+			joinTicks = -1;
+			p.sendSystemMessage(Component.translatableWithFallback("handicap.message.no_server",
+				"The Handicap mod is not installed on this server: handicaps can't be given here.").withStyle(ChatFormatting.YELLOW));
+		}
+	}
+
 	public static void tick(Minecraft mc) {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null) {
+			joinTicks = 0;
 			refreshText(mc, false);
 			restoreSound(mc);
 			vertigoTicks = 0;
@@ -82,6 +103,7 @@ public final class ClientEffects {
 			lastSlot = -1;
 			return;
 		}
+		checkServer(mc, p);
 		CameraType cameraType = mc.options.getCameraType();
 		boolean cameraChanged = lastCameraType != null && cameraType != lastCameraType;
 		lastCameraType = cameraType;
@@ -403,6 +425,7 @@ public final class ClientEffects {
 		migraineTicks = 0;
 		lastSlot = -1;
 		ClientState.reset();
+		joinTicks = 0;
 		vertigoTicks = 0;
 	}
 

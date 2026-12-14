@@ -138,5 +138,9 @@
 	"handicap.handicap.double_vision.name": "Diplopie",
 	"handicap.handicap.double_vision.desc": "Vous voyez tout en double, légèrement décalé",
 	"handicap.message.new": "La vie vous a donné %s",
+	"handicap.message.death": "La mort vous a pris %s",
+	"handicap.message.death.handicaps": "vos handicaps",
+	"handicap.message.death.sync": "%s est mort, et la mort vous a pris %s aussi",
+	"handicap.message.no_server": "Le mod Handicap n'est pas installé sur ce serveur : aucun handicap ne peut être donné ici.",
 	"handicap.message.removed": "Handicap retiré : %s"
 }
