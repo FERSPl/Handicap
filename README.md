@@ -143,8 +143,6 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 | 66 | Stiff Neck | `stiff_neck` | You can barely look up or down. |
 | 67 | Double Vision | `double_vision` | You see everything twice, slightly shifted. |
 
-❗️ Only one screen filter is displayed at a time, with Blind taking priority over Phantom Light, Inverted Vision, Tunnel Vision, Migraine, Color Blind, Visual Agnosia, Double Vision, Myopia, and Hyperopia. [26.1, 26.2, 1.21.1 & 1.20.1]
-
 ##   <img src="https://raw.githubusercontent.com/FERSPl/Handicap/main/uikit/configuration.png" alt="Configuration">
 
 **Open the settings menu from the gear on the Handicap panel in your inventory ⚙️**, or from the mod list:
@@ -155,12 +153,12 @@ You can also edit `config/handicap.json` by hand. On a dedicated server, `handic
 
 ### **Requirements**
 
-- Minecraft **26.1** or **newer**, **1.21.1** or **1.20.1** (pick the right Handicap version!)
-- **Fabric** or **Quilt**: [Fabric Loader](https://fabricmc.net/) (latest version recommended) or Quilt Loader, **and** [Fabric API](https://modrinth.com/mod/fabric-api).
-- **NeoForge** (26.x and 1.21.1): [NeoForge](https://neoforged.net/) 26.1.0.19-beta or newer for 26.x, 21.1 for 1.21.1.
-- **Forge** (1.20.1): [Forge](https://files.minecraftforge.net/) 47 or newer.
+- Minecraft **26.4, 26.3, 26.2, 26.1, 1.21.1** or **1.20.1**
+- **Fabric**: [Fabric Loader](https://fabricmc.net/) **and** [Fabric API](https://modrinth.com/mod/fabric-api).
+- **NeoForge**: [NeoForge](https://neoforged.net/) 26.1.0.19-beta or newer for 26.x, 21.1 for 1.21.1.
+- **Forge**: [Forge](https://files.minecraftforge.net/) 47 or newer.
 
-Install the mod on the **client**, and also on the **server** if you play multiplayer.
+❗️ Install the mod on the **client**, and also on the **server** if you play multiplayer.
 
 ### **Installation**
 1. Install your loader for the Minecraft version you want to play.
