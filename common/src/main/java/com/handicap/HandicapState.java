@@ -24,6 +24,7 @@ public final class HandicapState {
 	private static final class Data {
 		boolean timerEnabled = true;
 		boolean stacking = true;
+		boolean keepOnDeath = true;
 		boolean sync = false;
 		List<String> disabled = new ArrayList<>();
 		int timerSeconds = 600;
@@ -40,6 +41,7 @@ public final class HandicapState {
 	private final Path file;
 	private boolean timerEnabled = true;
 	private boolean stacking = true;
+	private boolean keepOnDeath = true;
 	private boolean sync = false;
 	private final EnumSet<Handicap> disabled = EnumSet.noneOf(Handicap.class);
 	private int timerSeconds = 600;
@@ -65,6 +67,7 @@ public final class HandicapState {
 				if (data != null) {
 					state.timerEnabled = data.timerEnabled;
 					state.stacking = data.stacking;
+					state.keepOnDeath = data.keepOnDeath;
 					state.sync = data.sync;
 					if (data.disabled != null) {
 						for (String id : data.disabled) {
@@ -131,6 +134,7 @@ public final class HandicapState {
 		Data data = new Data();
 		data.timerEnabled = timerEnabled;
 		data.stacking = stacking;
+		data.keepOnDeath = keepOnDeath;
 		data.sync = sync;
 		for (Handicap d : disabled) {
 			data.disabled.add(d.id);
@@ -316,6 +320,14 @@ public final class HandicapState {
 		this.stacking = stacking;
 	}
 
+	public boolean keepOnDeath() {
+		return keepOnDeath;
+	}
+
+	public void setKeepOnDeath(boolean keep) {
+		this.keepOnDeath = keep;
+	}
+
 	public boolean timerEnabled() {
 		return timerEnabled;
 	}
@@ -344,6 +356,10 @@ public final class HandicapState {
 
 	public void resetTimer() {
 		this.ticksRemaining = timerSeconds * 20;
+	}
+
+	public void addTimerTicks(int ticks) {
+		this.ticksRemaining = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, (long) ticksRemaining + ticks));
 	}
 
 	public boolean tickTimer() {

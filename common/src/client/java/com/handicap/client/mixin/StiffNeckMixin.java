@@ -22,8 +22,8 @@ public abstract class StiffNeckMixin {
 	private void handicap$stiffNeck(double yRot, double xRot, CallbackInfo ci) {
 		Entity self = (Entity) (Object) this;
 		if (self instanceof LocalPlayer && ClientState.has(Handicap.STIFF_NECK)) {
-			self.setXRot(Mth.clamp(self.getXRot(), -MARGIN, MARGIN));
-			self.xRotO = Mth.clamp(self.xRotO, -MARGIN, MARGIN);
+			self.setXRot(Math.clamp(self.getXRot(), -MARGIN, MARGIN));
+			self.xRotO = Math.clamp(self.xRotO, -MARGIN, MARGIN);
 		}
 	}
 }

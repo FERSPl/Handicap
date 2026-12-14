@@ -70,8 +70,8 @@ public class HandicapListScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
 		int total = Handicap.values().length;
 		if (total > visible) {

@@ -28,9 +28,9 @@ public abstract class ContainerScreenMixin {
 	protected int imageWidth;
 
 	@Inject(method = "extractContents", at = @At("TAIL"))
-	private void handicap$panel(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	private void handicap$panel(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (InventoryPanel.supports((Screen) (Object) this)) {
-			InventoryPanel.render(graphics, leftPos, topPos, imageWidth, mouseX, mouseY);
+			InventoryPanel.render(graphics, leftPos, topPos, imageWidth, graphics.mouseX(), graphics.mouseY());
 		}
 	}
 

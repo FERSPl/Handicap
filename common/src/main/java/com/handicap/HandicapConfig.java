@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -176,10 +177,10 @@ public final class HandicapConfig {
 		}
 		return switch (permissionLevel) {
 			case 0 -> true;
-			case 1 -> Commands.hasPermission(Commands.LEVEL_MODERATORS).test(source);
-			case 2 -> Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source);
-			case 3 -> Commands.hasPermission(Commands.LEVEL_ADMINS).test(source);
-			default -> Commands.hasPermission(Commands.LEVEL_OWNERS).test(source);
+			case 1 -> Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS).test(source);
+			case 2 -> Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS).test(source);
+			case 3 -> Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS).test(source);
+			default -> Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS).test(source);
 		};
 	}
 }

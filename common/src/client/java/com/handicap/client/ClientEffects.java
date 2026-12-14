@@ -68,9 +68,30 @@ public final class ClientEffects {
 	private ClientEffects() {
 	}
 
+	private static int joinTicks;
+
+	public static boolean serverHasMod() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player == null || mc.hasSingleplayerServer() || ClientState.synced();
+	}
+
+	private static void checkServer(Minecraft mc, LocalPlayer p) {
+		if (joinTicks < 0) {
+			return;
+		}
+		if (serverHasMod()) {
+			joinTicks = -1;
+		} else if (++joinTicks >= 100) {
+			joinTicks = -1;
+			p.sendSystemMessage(Component.translatableWithFallback("handicap.message.no_server",
+				"The Handicap mod is not installed on this server: handicaps can't be given here.").withStyle(ChatFormatting.YELLOW));
+		}
+	}
+
 	public static void tick(Minecraft mc) {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null) {
+			joinTicks = 0;
 			refreshText(mc, false);
 			restoreSound(mc);
 			vertigoTicks = 0;
@@ -82,6 +103,7 @@ public final class ClientEffects {
 			lastSlot = -1;
 			return;
 		}
+		checkServer(mc, p);
 		CameraType cameraType = mc.options.getCameraType();
 		boolean cameraChanged = lastCameraType != null && cameraType != lastCameraType;
 		lastCameraType = cameraType;
@@ -196,13 +218,13 @@ public final class ClientEffects {
 		}
 
 		if (ClientState.has(Handicap.HICCUPS) && rnd.nextInt(500) == 0) {
-			p.setXRot(Mth.clamp(p.getXRot() - 6.0f, -90.0f, 90.0f));
+			p.setXRot(Math.clamp(p.getXRot() - 6.0f, -90.0f, 90.0f));
 			mc.level.playLocalSound(p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_BURP,
 				SoundSource.PLAYERS, 0.5f, 1.8f, false);
 		}
 
 		if (ClientState.has(Handicap.SNEEZING) && rnd.nextInt(900) == 0) {
-			p.setXRot(Mth.clamp(p.getXRot() + 14.0f, -90.0f, 90.0f));
+			p.setXRot(Math.clamp(p.getXRot() + 14.0f, -90.0f, 90.0f));
 			sneezeSlowTicks = 10;
 			mc.level.playLocalSound(p.getX(), p.getY(), p.getZ(), SoundEvents.PANDA_SNEEZE,
 				SoundSource.PLAYERS, 0.8f, 1.0f, false);
@@ -297,13 +319,13 @@ public final class ClientEffects {
 
 		if (ClientState.has(Handicap.PARKINSONS)) {
 			p.setYRot(p.getYRot() + (rnd.nextFloat() - 0.5f) * 1.2f);
-			p.setXRot(Mth.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 1.2f, -90.0f, 90.0f));
+			p.setXRot(Math.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 1.2f, -90.0f, 90.0f));
 		}
 
 		if (ClientState.has(Handicap.TOURETTES) && rnd.nextInt(200) == 0) {
 			float sign = rnd.nextBoolean() ? 1.0f : -1.0f;
 			p.setYRot(p.getYRot() + sign * (30.0f + rnd.nextFloat() * 50.0f));
-			p.setXRot(Mth.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 40.0f, -90.0f, 90.0f));
+			p.setXRot(Math.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 40.0f, -90.0f, 90.0f));
 		}
 
 		if (ClientState.has(Handicap.CEREBRAL_PALSY) && rnd.nextInt(100) == 0) {
@@ -320,7 +342,7 @@ public final class ClientEffects {
 				vertigoTicks--;
 				wobbleTick++;
 				p.setYRot(p.getYRot() + 5.0f);
-				p.setXRot(Mth.clamp(p.getXRot() + Mth.sin(wobbleTick * 0.2f) * 1.5f, -90.0f, 90.0f));
+				p.setXRot(Math.clamp(p.getXRot() + Mth.sin(wobbleTick * 0.2f) * 1.5f, -90.0f, 90.0f));
 			} else if (rnd.nextInt(400) == 0) {
 				vertigoTicks = 140;
 				overlay(p, Component.literal("Everything is spinning around you..."));
@@ -335,7 +357,7 @@ public final class ClientEffects {
 
 		if (ClientState.seizing()) {
 			p.setYRot(p.getYRot() + (rnd.nextFloat() - 0.5f) * 30.0f);
-			p.setXRot(Mth.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 20.0f, -90.0f, 90.0f));
+			p.setXRot(Math.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 20.0f, -90.0f, 90.0f));
 		}
 
 		Vec3 motion = p.getDeltaMovement();
@@ -403,6 +425,7 @@ public final class ClientEffects {
 		migraineTicks = 0;
 		lastSlot = -1;
 		ClientState.reset();
+		joinTicks = 0;
 		vertigoTicks = 0;
 	}
 

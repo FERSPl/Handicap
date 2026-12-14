@@ -11,13 +11,14 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -118,6 +119,10 @@ public final class InventoryPanel {
 				? "On (" + (ClientState.maxHandicaps == 0 ? "∞" : ClientState.maxHandicaps) + ")"
 				: "Off").withColor(TIME & 0xFFFFFF));
 		boolean canNext = canNext(player);
+		if (!ClientEffects.serverHasMod()) {
+			timer = Component.literal("Not on this server");
+			stacking = Component.literal("Handicaps are off here");
+		}
 
 		int contentW = Math.max(LOGO_SIZE + LOGO_GAP + font.width(title) + 8 + font.width(SETTINGS) + 3 + GEAR, Math.max(font.width(timer), font.width(stacking)));
 		for (Handicap d : owned) {
@@ -209,7 +214,9 @@ public final class InventoryPanel {
 		textY += LINE;
 		g.text(font, stacking, textX, textY, MUTED, false);
 		if (mouseX >= x && mouseX < x + w && mouseY >= textY - 1 && mouseY < textY + LINE - 1) {
-			g.setTooltipForNextFrame(font, font.split(Component.literal(ClientState.stacking()
+			g.setTooltipForNextFrame(font, font.split(Component.literal(!ClientEffects.serverHasMod()
+				? "The server doesn't have the Handicap mod, so no handicaps can be given here."
+				: ClientState.stacking()
 				? "Stacking is on: handicaps add up."
 				: "Stacking is off: a new handicap replaces the previous one."), 180), mouseX, mouseY);
 		}
@@ -249,7 +256,7 @@ public final class InventoryPanel {
 	}
 
 	static void logo(GuiGraphicsExtractor g, int x, int y) {
-		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0, 0, LOGO_SIZE, LOGO_SIZE, 32, 32, 32, 32);
+		g.blit(GuiPipeline.TEXTURED, LOGO, x, y, 0, 0, LOGO_SIZE, LOGO_SIZE, 32, 32, 32, 32);
 	}
 
 	static int nameIndent() {
@@ -303,7 +310,7 @@ public final class InventoryPanel {
 	}
 
 	private static void clickSound() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 	}
 
 	private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -348,7 +355,7 @@ public final class InventoryPanel {
 	}
 
 	static boolean canNext(LocalPlayer player) {
-		var root = player.connection.getCommands().getRoot().getChild("handicap");
-		return root != null && root.getChild("next") != null;
+		return Minecraft.getInstance().hasSingleplayerServer() || ClientState.permissionPlayer()
+			|| player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 }

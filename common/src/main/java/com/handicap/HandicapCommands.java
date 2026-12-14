@@ -1,9 +1,6 @@
 package com.handicap;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -18,27 +15,33 @@ import java.util.Locale;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class HandicapCommands {
-	private static final SuggestionProvider<CommandSourceStack> HANDICAP_SUGGESTIONS = (ctx, builder) -> {
+	private static final SuggestionProvider<CommandSourceStack> HANDICAP_SUGGESTIONS = SuggestionProviders.serverOnly((server, ctx, builder) -> {
 		List<String> options = new ArrayList<>(List.of("all", "random"));
 		for (Handicap d : Handicap.values()) {
 			options.add(d.id);
 		}
-		return SharedSuggestionProvider.suggest(options, builder);
-	};
+		return SuggestionContext.suggest(options, builder);
+	});
 
-	private static final SuggestionProvider<CommandSourceStack> MINUTES_SUGGESTIONS = (ctx, builder) -> {
+	private static final SuggestionProvider<CommandSourceStack> MINUTES_SUGGESTIONS = SuggestionProviders.serverOnly((server, ctx, builder) -> {
 		for (String value : new String[] {"1", "5", "10", "30"}) {
 			builder.suggest(value, Component.literal("minutes"));
 		}
 		return builder.buildFuture();
-	};
+	});
 
 	private HandicapCommands() {
 	}
@@ -49,58 +52,70 @@ public final class HandicapCommands {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> build() {
 		return Commands.literal("handicap")
-			.requires(HandicapConfig::allows)
 			.then(Commands.literal("give")
 				.then(Commands.argument("targets", EntityArgument.players())
-					.then(Commands.argument("handicap", StringArgumentType.word())
+					.then(Commands.argument("handicap", StringArgument.word())
 						.suggests(HANDICAP_SUGGESTIONS)
-						.executes(ctx -> modify(ctx, true)))))
+						.executes(guard(ctx -> modify(ctx, true))))))
 			.then(Commands.literal("clear")
-				.executes(ctx -> removeAll(ctx, List.of(ctx.getSource().getPlayerOrException())))
+				.executes(guard(ctx -> removeAll(ctx, List.of(ctx.getSource().getPlayerOrException()))))
 				.then(Commands.argument("targets", EntityArgument.players())
-					.executes(ctx -> removeAll(ctx, targets(ctx)))
-					.then(Commands.argument("handicap", StringArgumentType.word())
+					.executes(guard(ctx -> removeAll(ctx, targets(ctx))))
+					.then(Commands.argument("handicap", StringArgument.word())
 						.suggests(HANDICAP_SUGGESTIONS)
-						.executes(ctx -> modify(ctx, false)))))
+						.executes(guard(ctx -> modify(ctx, false))))))
 			.then(Commands.literal("list")
 				.then(Commands.argument("targets", EntityArgument.players())
-					.executes(HandicapCommands::list)))
+					.executes(guard(HandicapCommands::list))))
 			.then(Commands.literal("next")
 				.then(Commands.argument("targets", EntityArgument.players())
-					.executes(HandicapCommands::next)))
+					.executes(guard(HandicapCommands::next))))
 			.then(Commands.literal("settings")
-				.executes(HandicapCommands::settingsStatus)
+				.executes(guard(HandicapCommands::settingsStatus))
 				.then(Commands.literal("stacking")
-					.executes(HandicapCommands::stackingStatus)
-					.then(Commands.argument("enabled", BoolArgumentType.bool())
-						.executes(HandicapCommands::stackingSet)))
+					.executes(guard(HandicapCommands::stackingStatus))
+					.then(Commands.argument("enabled", BooleanArgument.bool())
+						.executes(guard(HandicapCommands::stackingSet))))
+				.then(Commands.literal("death")
+					.executes(guard(HandicapCommands::deathStatus))
+					.then(Commands.argument("keep", BooleanArgument.bool())
+						.executes(guard(HandicapCommands::deathSet))))
 				.then(Commands.literal("timer")
-					.executes(HandicapCommands::timerStatus)
+					.executes(guard(HandicapCommands::timerStatus))
 					.then(Commands.literal("off")
-						.executes(HandicapCommands::timerOff))
-					.then(Commands.argument("minutes", DoubleArgumentType.doubleArg(0.1, 10000.0))
+						.executes(guard(HandicapCommands::timerOff)))
+					.then(Commands.argument("minutes", DoubleArgument.doubleArg(0.1, 10000.0))
 						.suggests(MINUTES_SUGGESTIONS)
-						.executes(HandicapCommands::timerSet)))
+						.executes(guard(HandicapCommands::timerSet))))
 				.then(Commands.literal("max")
-					.executes(HandicapCommands::maxStatus)
+					.executes(guard(HandicapCommands::maxStatus))
 					.then(Commands.literal("off")
-						.executes(ctx -> maxSet(ctx, 0)))
-					.then(Commands.argument("count", IntegerArgumentType.integer(1, Handicap.values().length))
-						.executes(ctx -> maxSet(ctx, IntegerArgumentType.getInteger(ctx, "count")))))
+						.executes(guard(ctx -> maxSet(ctx, 0))))
+					.then(Commands.argument("count", IntegerArgument.integer(1, Handicap.values().length))
+						.executes(guard(ctx -> maxSet(ctx, IntegerArgument.getInteger(ctx, "count"))))))
 				.then(Commands.literal("duration")
-					.executes(HandicapCommands::durationStatus)
+					.executes(guard(HandicapCommands::durationStatus))
 					.then(Commands.literal("off")
-						.executes(ctx -> durationSet(ctx, 0)))
-					.then(Commands.argument("minutes", DoubleArgumentType.doubleArg(0.1, 10000.0))
+						.executes(guard(ctx -> durationSet(ctx, 0))))
+					.then(Commands.argument("minutes", DoubleArgument.doubleArg(0.1, 10000.0))
 						.suggests(MINUTES_SUGGESTIONS)
-						.executes(ctx -> durationSet(ctx,
-							(int) Math.round(DoubleArgumentType.getDouble(ctx, "minutes") * 60.0))))));
+						.executes(guard(ctx -> durationSet(ctx,
+							(int) Math.round(DoubleArgument.getDouble(ctx, "minutes") * 60.0)))))));
+	}
+
+	private static Command<CommandSourceStack> guard(Command<CommandSourceStack> command) {
+		return ctx -> {
+			if (!HandicapConfig.allows(ctx.getSource())) {
+				throw new SimpleCommandExceptionType(Component.literal("You need operator permission to use this command.")).create();
+			}
+			return command.run(ctx);
+		};
 	}
 
 	private static Collection<ServerPlayer> targets(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		Collection<ServerPlayer> found = EntityArgument.getPlayers(ctx, "targets");
 		CommandSourceStack source = ctx.getSource();
-		if (!Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source)) {
+		if (!Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS).test(source)) {
 			ServerPlayer self = source.getPlayer();
 			for (ServerPlayer p : found) {
 				if (self == null || !p.getUUID().equals(self.getUUID())) {
@@ -125,7 +140,7 @@ public final class HandicapCommands {
 			return 0;
 		}
 		Collection<ServerPlayer> targets = targets(ctx);
-		String value = StringArgumentType.getString(ctx, "handicap").toLowerCase(Locale.ROOT);
+		String value = StringArgument.getString(ctx, "handicap").toLowerCase(Locale.ROOT);
 		boolean all = value.equals("all");
 		boolean random = value.equals("random");
 		Handicap single = null;
@@ -251,9 +266,10 @@ public final class HandicapCommands {
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
 		String max = s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
-		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration;
+		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration
+			+ " | Keep on death: " + s.keepOnDeath();
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration>"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration|death>"), false);
 		return 1;
 	}
 
@@ -313,6 +329,35 @@ public final class HandicapCommands {
 		return 1;
 	}
 
+	private static int deathStatus(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		final String text = HandicapManager.state().keepOnDeath()
+			? "Keep on death is on: players keep their handicaps when they die."
+			: "Keep on death is off: players lose all their handicaps when they die.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings death <true|false>"), false);
+		return 1;
+	}
+
+	private static int deathSet(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		boolean keep = BooleanArgument.getBool(ctx, "keep");
+		HandicapManager.state().setKeepOnDeath(keep);
+		HandicapManager.state().save();
+		for (ServerPlayer p : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+			HandicapManager.refresh(p);
+		}
+		final String text = keep
+			? "Keep on death turned on: players now keep their handicaps when they die."
+			: "Keep on death turned off: players now lose all their handicaps when they die.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
+		return 1;
+	}
+
 	private static int stackingStatus(CommandContext<CommandSourceStack> ctx) {
 		if (!ready(ctx)) {
 			return 0;
@@ -329,7 +374,7 @@ public final class HandicapCommands {
 		if (!ready(ctx)) {
 			return 0;
 		}
-		boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+		boolean enabled = BooleanArgument.getBool(ctx, "enabled");
 		HandicapManager.state().setStacking(enabled);
 		HandicapManager.state().save();
 		final String text = enabled
@@ -369,7 +414,7 @@ public final class HandicapCommands {
 			return 0;
 		}
 		HandicapState s = HandicapManager.state();
-		double minutes = DoubleArgumentType.getDouble(ctx, "minutes");
+		double minutes = DoubleArgument.getDouble(ctx, "minutes");
 		int seconds = (int) Math.round(minutes * 60.0);
 		if (seconds < 5) {
 			ctx.getSource().sendFailure(Component.literal("Invalid duration: enter a number of minutes (minimum 0.1), or off."));

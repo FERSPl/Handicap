@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public class HandicapFabricClient implements ClientModInitializer {
@@ -37,13 +38,13 @@ public class HandicapFabricClient implements ClientModInitializer {
 			ClientLimbs.set(payload.player(), payload.limbs()));
 
 		ModelLayerRegistry.registerModelLayer(WheelchairModel.LAYER, WheelchairModel::createBodyLayer);
-		EntityRenderers.register(HandicapContent.wheelchair(), WheelchairRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, HandicapContent.wheelchair(), WheelchairRenderer::new);
 
 		KeyMapping.Category category =KeyMapping.Category.register(HandicapMod.id("main"));
 		KeyMappingHelper.registerKeyMapping(HandicapHud.createKey(category));
 
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, HandicapMod.id("list"),
-			(graphics, tickCounter) -> HandicapHud.render(graphics));
+			HandicapHud::render);
 
 		ClientTickEvents.START_CLIENT_TICK.register(ClientEffects::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> HandicapHud.tick());

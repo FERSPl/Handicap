@@ -1,5 +1,10 @@
 package com.handicap.neoforge;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import com.handicap.WheelchairEntity;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
 import com.handicap.HandicapContent;
 import com.handicap.HandicapMod;
 import com.handicap.client.ClientState;
@@ -53,15 +58,16 @@ public class HandicapNeoForgeClient {
 
 	private void registerLayers(RegisterGuiLayersEvent event) {
 		event.registerBelow(VanillaGuiLayers.CHAT, HandicapMod.id("list"),
-			(graphics, deltaTracker) -> HandicapHud.render(graphics));
+			HandicapHud::render);
 	}
 
 	private void registerModelLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
 		event.registerLayerDefinition(WheelchairModel.LAYER, WheelchairModel::createBodyLayer);
 	}
 
-	private void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerEntityRenderer(HandicapContent.wheelchair(), WheelchairRenderer::new);
+	private void registerRenderers(RegisterEvent event) {
+		EntityRendererProvider<WheelchairEntity> provider = WheelchairRenderer::new;
+		event.register(BuiltInClientRegistries.ENTITY_RENDERER.key(), helper -> helper.register(HandicapContent.WHEELCHAIR_ID, provider));
 	}
 
 	private void onClientTickPre(ClientTickEvent.Pre event) {
