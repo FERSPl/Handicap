@@ -27,6 +27,7 @@ public class HandicapSettingsScreen extends Screen {
 	private int noteY;
 	private Button sync;
 	private Button stacking;
+	private Button death;
 	private Button timer;
 	private Button max;
 	private Button duration;
@@ -48,11 +49,17 @@ public class HandicapSettingsScreen extends Screen {
 		boolean editRules = inWorld && InventoryPanel.canNext(this.minecraft.player);
 		boolean admin = !inWorld || this.minecraft.hasSingleplayerServer()
 			|| this.minecraft.player.hasPermissions(2);
-		String locked = inWorld ? "You need operator permission to change this." : "Join a world to change this.";
+		boolean modOnServer = ClientEffects.serverHasMod();
+		if (!modOnServer) {
+			editRules = false;
+			admin = false;
+		}
+		String locked = !inWorld ? "Join a world to change this."
+			: !modOnServer ? "The server doesn't have the Handicap mod." : "You need operator permission to change this.";
 		this.inWorld = inWorld;
 		this.editRules = editRules;
 		position = background = list = hud = scale = language = null;
-		sync = stacking = timer = max = duration = permission = descriptions = null;
+		sync = stacking = death = timer = max = duration = permission = descriptions = null;
 		int y = Math.max(32, this.height / 2 - 70);
 		String[] tabs = {"Display", "Game rules", "Server"};
 		for (int i = 0; i < tabs.length; i++) {
@@ -106,20 +113,25 @@ public class HandicapSettingsScreen extends Screen {
 			y += 22;
 			duration = rule(editRules, locked, left, y, "How long each handicap lasts before it wears off on its own.",
 				b -> send("duration", next(DURATION, ClientState.duration)));
+			death = rule(editRules, locked, left + 160, y, "On: players keep their handicaps when they die. Off: dying removes all of them.",
+				b -> send("death", ClientState.keepOnDeath() ? 0 : 1));
+			y += 22;
 			Button disabled = addRenderableWidget(Button.builder(Component.literal("Disabled handicaps..."), b -> this.minecraft.setScreen(new HandicapListScreen(this)))
-				.bounds(left + 160, y, 150, 20)
+				.bounds(left, y, 150, 20)
 				.tooltip(tip(inWorld ? "Choose which handicaps can never be given in this world." : "Join a world to change this.")).build());
 			disabled.active = inWorld;
 			y += 24;
 			if (!inWorld) {
 				note = "Join a world to change the game rules.";
+			} else if (!modOnServer) {
+				note = "Install Handicap on the server to use the game rules.";
 			} else if (!editRules) {
 				note = "Only an operator can change the game rules.";
 			} else {
 				note = "These rules apply to everyone in this world.";
 			}
 		} else {
-			permission = rule(admin, "Only the host or an operator can change this.", left, y,
+			permission = rule(admin, modOnServer ? "Only the host or an operator can change this." : locked, left, y,
 				"Who can use /handicap and change the game rules: operators only, or every player. Saved in handicap.json.",
 				b -> {
 					if (inWorld) {
@@ -129,7 +141,7 @@ public class HandicapSettingsScreen extends Screen {
 						HandicapConfig.save();
 					}
 				});
-			descriptions = rule(admin, "Only the host or an operator can change this.", left + 160, y,
+			descriptions = rule(admin, modOnServer ? "Only the host or an operator can change this." : locked, left + 160, y,
 				"Show what a handicap does when hovering it in the inventory. Saved in handicap.json.",
 				b -> {
 					if (inWorld) {
@@ -169,6 +181,7 @@ public class HandicapSettingsScreen extends Screen {
 		label(list, "List", HandicapConfig.coloredNames() ? "Colored text" : "Dots");
 		label(sync, "Synchronization", ClientState.sync() ? "On" : "Off");
 		label(stacking, "Stacking", ClientState.stacking() ? "On" : "Off");
+		label(death, "Keep on death", ClientState.keepOnDeath() ? "On" : "Off");
 		label(timer, "Timer", time(ClientState.timer < 0 ? 0 : ClientState.interval));
 		if (max != null) {
 			max.active = editRules && ClientState.stacking();

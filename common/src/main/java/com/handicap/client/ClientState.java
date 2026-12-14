@@ -35,6 +35,7 @@ public final class ClientState {
 
 	public static final int OPEN_SETTINGS = 128;
 	private static boolean openSettings;
+	private static volatile boolean synced;
 
 	public static boolean takeOpenSettings() {
 		boolean value = openSettings;
@@ -43,6 +44,7 @@ public final class ClientState {
 	}
 
 	public static void apply(com.handicap.SyncPayload payload) {
+		synced = true;
 		mask = payload.mask();
 		mask2 = payload.mask2();
 		flags = payload.flags() & ~OPEN_SETTINGS;
@@ -69,11 +71,20 @@ public final class ClientState {
 		return (flags & 4) != 0;
 	}
 
+	public static boolean keepOnDeath() {
+		return (flags & 256) != 0;
+	}
+
 	public static boolean stacking() {
 		return (flags & 8) != 0;
 	}
 
+	public static boolean synced() {
+		return synced;
+	}
+
 	public static void reset() {
+		synced = false;
 		mask = 0L;
 		mask2 = 0L;
 		disabled = 0L;

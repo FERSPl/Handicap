@@ -1,10 +1,12 @@
 package com.handicap.client.mixin;
 
 import com.handicap.client.ClientEffects;
+import com.handicap.client.StackedEffects;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.server.packs.resources.ResourceProvider;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,17 +32,23 @@ public abstract class PostEffectFallbackMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V", ordinal = 0))
 	private void handicap$fallback(float partialTick, long nanoTime, boolean renderLevel, CallbackInfo ci) {
-		if (handicap$processed || !ClientEffects.filterActive()) {
-			return;
+		if (!handicap$processed && ClientEffects.filterActive()) {
+			PostChain chain = ((GameRenderer) (Object) this).currentEffect();
+			if (chain != null) {
+				RenderSystem.disableBlend();
+				RenderSystem.disableDepthTest();
+				RenderSystem.resetTextureMatrix();
+				chain.process(partialTick);
+				handicap$processed = true;
+			}
 		}
-		PostChain chain = ((GameRenderer) (Object) this).currentEffect();
-		if (chain == null) {
-			return;
+		if (handicap$processed) {
+			StackedEffects.process(partialTick);
 		}
-		RenderSystem.disableBlend();
-		RenderSystem.disableDepthTest();
-		RenderSystem.resetTextureMatrix();
-		chain.process(partialTick);
-		handicap$processed = true;
+	}
+
+	@Inject(method = "reloadShaders", at = @At("TAIL"))
+	private void handicap$reload(ResourceProvider provider, CallbackInfo ci) {
+		StackedEffects.reset();
 	}
 }

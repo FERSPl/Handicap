@@ -49,6 +49,10 @@ public final class ClientSmokeTest {
 		if (mc.player == null || mc.getSingleplayerServer() == null) {
 			return;
 		}
+		if (mc.player.isDeadOrDying()) {
+			mc.player.respawn();
+			return;
+		}
 		ticks++;
 		int start = 60;
 		if (ticks == start) {
@@ -65,9 +69,12 @@ public final class ClientSmokeTest {
 			int at = start + STEP * (i + 1);
 			if (ticks == at) {
 				run(mc, "handicap clear @a");
-				run(mc, "handicap give @a " + STEPS.get(i));
+				for (String part : STEPS.get(i).split("\\+")) {
+					run(mc, "handicap give @a " + part);
+				}
 			} else if (ticks == at + 45) {
 				shot(mc, STEPS.get(i));
+				HandicapMod.LOGGER.info("[Handicap smoke] {} filters applied: {}", STEPS.get(i), com.handicap.client.ClientEffects.stackedCount());
 			}
 		}
 		int end = start + STEP * (STEPS.size() + 1);

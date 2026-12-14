@@ -74,6 +74,10 @@ public final class HandicapCommands {
 					.executes(HandicapCommands::stackingStatus)
 					.then(Commands.argument("enabled", BoolArgumentType.bool())
 						.executes(HandicapCommands::stackingSet)))
+				.then(Commands.literal("death")
+					.executes(HandicapCommands::deathStatus)
+					.then(Commands.argument("keep", BoolArgumentType.bool())
+						.executes(HandicapCommands::deathSet)))
 				.then(Commands.literal("timer")
 					.executes(HandicapCommands::timerStatus)
 					.then(Commands.literal("off")
@@ -251,9 +255,10 @@ public final class HandicapCommands {
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
 		String max = s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
-		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration;
+		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration
+			+ " | Keep on death: " + s.keepOnDeath();
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration>"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration|death>"), false);
 		return 1;
 	}
 
@@ -309,6 +314,35 @@ public final class HandicapCommands {
 		final String text = seconds > 0
 			? "Each handicap now wears off after " + formatDuration(seconds) + "."
 			: "Duration turned off: handicaps never wear off.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
+		return 1;
+	}
+
+	private static int deathStatus(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		final String text = HandicapManager.state().keepOnDeath()
+			? "Keep on death is on: players keep their handicaps when they die."
+			: "Keep on death is off: players lose all their handicaps when they die.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings death <true|false>"), false);
+		return 1;
+	}
+
+	private static int deathSet(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		boolean keep = BoolArgumentType.getBool(ctx, "keep");
+		HandicapManager.state().setKeepOnDeath(keep);
+		HandicapManager.state().save();
+		for (ServerPlayer p : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+			HandicapManager.refresh(p);
+		}
+		final String text = keep
+			? "Keep on death turned on: players now keep their handicaps when they die."
+			: "Keep on death turned off: players now lose all their handicaps when they die.";
 		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
 		return 1;
 	}

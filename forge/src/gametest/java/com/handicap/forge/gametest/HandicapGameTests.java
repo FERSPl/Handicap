@@ -117,6 +117,24 @@ public class HandicapGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = EMPTY, batch = "handicap_death")
+	public static void keepOnDeath(GameTestHelper helper) {
+		ServerPlayer player = reset(helper);
+		HandicapState state = HandicapManager.state();
+		helper.assertTrue(state.keepOnDeath(), "keep on death is not on by default");
+		helper.assertTrue(java.util.Arrays.stream(ServerPlayer.class.getDeclaredMethods()).anyMatch(m -> m.getName().contains("handicap$death")),
+			"the death mixin is not applied to ServerPlayer");
+		HandicapManager.give(player, Handicap.INSOMNIA, true);
+		HandicapManager.onDeath(player);
+		expect(helper, player, 1, "death with keep on death on");
+		state.setKeepOnDeath(false);
+		HandicapManager.give(player, Handicap.ARTHRITIS, true);
+		HandicapManager.onDeath(player);
+		state.setKeepOnDeath(true);
+		expect(helper, player, 0, "death with keep on death off");
+		helper.succeed();
+	}
+
 	@GameTest(template = EMPTY, batch = "handicap_duration", timeoutTicks = 300)
 	public static void durationWearsOff(GameTestHelper helper) {
 		ServerPlayer player = reset(helper);
