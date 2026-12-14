@@ -8,6 +8,12 @@ import java.lang.reflect.Method;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+import java.util.List;
+import java.util.ArrayList;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -29,6 +35,24 @@ public final class ClientEffects {
 	private static int wobbleTick = 0;
 	private static Boolean savedSubtitles = null;
 	private static Identifier currentEffect = null;
+	private static volatile List<Identifier> extraEffects = List.of();
+	private static int stackedCount;
+
+	public static int stackedCount() {
+		return currentEffect == null ? 0 : 1 + stackedCount;
+	}
+
+	public static void processExtraEffects(Minecraft mc, RenderTarget target, GraphicsResourceAllocator pool) {
+		int count = 0;
+		for (Identifier id : extraEffects) {
+			PostChain chain = mc.getShaderManager().getPostChain(id, LevelTargetBundle.MAIN_TARGETS);
+			if (chain != null) {
+				chain.process(target, pool);
+				count++;
+			}
+		}
+		stackedCount = count;
+	}
 	private static int effectTicks = 0;
 	private static CameraType lastCameraType = null;
 	private static int migraineTicks = 0;
@@ -69,13 +93,35 @@ public final class ClientEffects {
 	private ClientEffects() {
 	}
 
+	private static int joinTicks;
+
+	public static boolean serverHasMod() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player == null || mc.hasSingleplayerServer() || ClientState.synced();
+	}
+
+	private static void checkServer(Minecraft mc, LocalPlayer p) {
+		if (joinTicks < 0) {
+			return;
+		}
+		if (serverHasMod()) {
+			joinTicks = -1;
+		} else if (++joinTicks >= 100) {
+			joinTicks = -1;
+			p.sendSystemMessage(Component.translatableWithFallback("handicap.message.no_server",
+				"The Handicap mod is not installed on this server: handicaps can't be given here.").withStyle(ChatFormatting.YELLOW));
+		}
+	}
+
 	public static void tick(Minecraft mc) {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null) {
+			joinTicks = 0;
 			refreshText(mc, false);
 			restoreSound(mc);
 			vertigoTicks = 0;
 			currentEffect = null;
+			extraEffects = List.of();
 			effectTicks = 0;
 			lastCameraType = null;
 			flashTicks = 0;
@@ -83,6 +129,7 @@ public final class ClientEffects {
 			lastSlot = -1;
 			return;
 		}
+		checkServer(mc, p);
 		CameraType cameraType = mc.options.getCameraType();
 		boolean cameraChanged = lastCameraType != null && cameraType != lastCameraType;
 		lastCameraType = cameraType;
@@ -142,37 +189,49 @@ public final class ClientEffects {
 			migraineTicks = 0;
 		}
 
-		Identifier desired = null;
-		if (flashTicks > 0) {
-			desired = glowEffect(flashTicks);
-		} else if (ClientState.has(Handicap.DEREALIZATION)) {
-			desired = DEREALIZATION_EFFECT;
-		} else if (ClientState.has(Handicap.INVERTED_VISION)) {
-			desired = FLIP_EFFECT;
-		} else if (ClientState.has(Handicap.TUNNEL_VISION)) {
-			desired = TUNNEL_EFFECT;
-		} else if (migraineTicks > 0) {
-			desired = MIGRAINE_EFFECT;
-		} else if (ClientState.has(Handicap.COLOR_BLIND)) {
-			desired = COLOR_BLIND_EFFECT;
-		} else if (ClientState.has(Handicap.VISUAL_AGNOSIA)) {
-			desired = AGNOSIA_EFFECT;
-		} else if (ClientState.has(Handicap.DOUBLE_VISION)) {
-			desired = DOUBLE_VISION_EFFECT;
-		} else if (ClientState.has(Handicap.MYOPIA)) {
-			desired = MYOPIA_EFFECT;
-		} else if (ClientState.has(Handicap.HYPEROPIA)) {
-			desired = HYPEROPIA_EFFECT;
+		List<Identifier> desired = new ArrayList<>();
+		if (ClientState.has(Handicap.INVERTED_VISION)) {
+			desired.add(FLIP_EFFECT);
 		}
-		if (desired != null) {
+		if (ClientState.has(Handicap.DEREALIZATION)) {
+			desired.add(DEREALIZATION_EFFECT);
+		}
+		if (ClientState.has(Handicap.COLOR_BLIND)) {
+			desired.add(COLOR_BLIND_EFFECT);
+		}
+		if (ClientState.has(Handicap.VISUAL_AGNOSIA)) {
+			desired.add(AGNOSIA_EFFECT);
+		}
+		if (ClientState.has(Handicap.DOUBLE_VISION)) {
+			desired.add(DOUBLE_VISION_EFFECT);
+		}
+		if (ClientState.has(Handicap.MYOPIA)) {
+			desired.add(MYOPIA_EFFECT);
+		}
+		if (ClientState.has(Handicap.HYPEROPIA)) {
+			desired.add(HYPEROPIA_EFFECT);
+		}
+		if (ClientState.has(Handicap.TUNNEL_VISION)) {
+			desired.add(TUNNEL_EFFECT);
+		}
+		if (migraineTicks > 0) {
+			desired.add(MIGRAINE_EFFECT);
+		}
+		if (flashTicks > 0) {
+			desired.add(glowEffect(flashTicks));
+		}
+		if (!desired.isEmpty()) {
 			effectTicks++;
-			if (!desired.equals(currentEffect) || cameraChanged || effectTicks % 100 == 0) {
-				setPostEffect(mc, desired);
-				currentEffect = desired;
+			Identifier first = desired.get(0);
+			if (!first.equals(currentEffect) || cameraChanged || effectTicks % 100 == 0) {
+				setPostEffect(mc, first);
+				currentEffect = first;
 			}
+			extraEffects = List.copyOf(desired.subList(1, desired.size()));
 		} else if (currentEffect != null) {
 			clearPostEffect(mc);
 			currentEffect = null;
+			extraEffects = List.of();
 			effectTicks = 0;
 		}
 
@@ -388,6 +447,7 @@ public final class ClientEffects {
 		if (currentEffect != null) {
 			clearPostEffect(mc);
 			currentEffect = null;
+			extraEffects = List.of();
 			effectTicks = 0;
 		}
 		lastCameraType = null;
@@ -395,6 +455,7 @@ public final class ClientEffects {
 		migraineTicks = 0;
 		lastSlot = -1;
 		ClientState.reset();
+		joinTicks = 0;
 		vertigoTicks = 0;
 	}
 

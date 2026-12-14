@@ -118,6 +118,10 @@ public final class InventoryPanel {
 				? "On (" + (ClientState.maxHandicaps == 0 ? "∞" : ClientState.maxHandicaps) + ")"
 				: "Off").withColor(TIME & 0xFFFFFF));
 		boolean canNext = canNext(player);
+		if (!ClientEffects.serverHasMod()) {
+			timer = Component.literal("Not on this server");
+			stacking = Component.literal("Handicaps are off here");
+		}
 
 		int contentW = Math.max(LOGO_SIZE + LOGO_GAP + font.width(title) + 8 + font.width(SETTINGS) + 3 + GEAR, Math.max(font.width(timer), font.width(stacking)));
 		for (Handicap d : owned) {
@@ -209,7 +213,9 @@ public final class InventoryPanel {
 		textY += LINE;
 		g.text(font, stacking, textX, textY, MUTED, false);
 		if (mouseX >= x && mouseX < x + w && mouseY >= textY - 1 && mouseY < textY + LINE - 1) {
-			g.setTooltipForNextFrame(font, font.split(Component.literal(ClientState.stacking()
+			g.setTooltipForNextFrame(font, font.split(Component.literal(!ClientEffects.serverHasMod()
+				? "The server doesn't have the Handicap mod, so no handicaps can be given here."
+				: ClientState.stacking()
 				? "Stacking is on: handicaps add up."
 				: "Stacking is off: a new handicap replaces the previous one."), 180), mouseX, mouseY);
 		}
