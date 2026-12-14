@@ -138,5 +138,9 @@
 	"handicap.handicap.double_vision.name": "Double Vision",
 	"handicap.handicap.double_vision.desc": "You see everything twice, slightly shifted",
 	"handicap.message.new": "Life gave you %s",
+	"handicap.message.death": "Death took %s",
+	"handicap.message.death.handicaps": "your handicaps",
+	"handicap.message.death.sync": "%s died, and death took %s too",
+	"handicap.message.no_server": "The Handicap mod is not installed on this server: handicaps can't be given here.",
 	"handicap.message.removed": "Handicap removed: %s"
 }

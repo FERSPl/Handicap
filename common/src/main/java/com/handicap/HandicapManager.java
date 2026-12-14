@@ -40,8 +40,6 @@ public final class HandicapManager {
 	private static HandicapState state;
 	private static MinecraftServer server;
 	private static boolean syncing;
-	private static final EnumSet<Handicap> FILTERS = EnumSet.of(Handicap.COLOR_BLIND, Handicap.VISUAL_AGNOSIA, Handicap.MYOPIA,
-		Handicap.HYPEROPIA, Handicap.TUNNEL_VISION, Handicap.INVERTED_VISION, Handicap.DEREALIZATION, Handicap.DOUBLE_VISION);
 	private static int syncedTick = -1;
 	private static final Map<UUID, Runtime> RUNTIME = new HashMap<>();
 	private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -175,6 +173,7 @@ public final class HandicapManager {
 		List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 		switch (key) {
 			case "stacking" -> state.setStacking(value == 1);
+			case "death" -> state.setKeepOnDeath(value == 1);
 			case "timer" -> {
 				if (value <= 0) {
 					state.setTimerEnabled(false);
@@ -332,9 +331,8 @@ public final class HandicapManager {
 			trim(p, limit - 1, null);
 		}
 		List<Handicap> available = new ArrayList<>();
-		boolean hasFilter = keepsFilter(p);
 		for (Handicap d : Handicap.values()) {
-			if (!state.has(p.getUUID(), d) && !state.isDisabled(d) && !(hasFilter && FILTERS.contains(d))) {
+			if (!state.has(p.getUUID(), d) && !state.isDisabled(d)) {
 				available.add(d);
 			}
 		}
@@ -347,20 +345,6 @@ public final class HandicapManager {
 		return d;
 	}
 
-	private static boolean keepsFilter(ServerPlayer p) {
-		if (!state.stacking()) {
-			return false;
-		}
-		UUID id = p.getUUID();
-		List<Handicap> owned = new ArrayList<>(state.get(id));
-		int max = state.maxHandicaps();
-		if (max > 0 && owned.size() >= max) {
-			owned.sort(java.util.Comparator.comparingInt(d -> state.age(id, d)));
-			owned = owned.subList(0, Math.max(0, max - 1));
-		}
-		return owned.stream().anyMatch(FILTERS::contains);
-	}
-
 	public static Handicap removeRandom(ServerPlayer p) {
 		List<Handicap> owned = new ArrayList<>(state.get(p.getUUID()));
 		if (owned.isEmpty()) {
@@ -369,6 +353,30 @@ public final class HandicapManager {
 		Handicap d = owned.get(p.getRandom().nextInt(owned.size()));
 		remove(p, d, true);
 		return d;
+	}
+
+	public static void onDeath(ServerPlayer p) {
+		if (state == null || state.keepOnDeath() || state.get(p.getUUID()).isEmpty()) {
+			return;
+		}
+		List<ServerPlayer> others = new ArrayList<>();
+		if (state.sync() && server != null) {
+			for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+				if (other != p && !state.get(other.getUUID()).isEmpty()) {
+					others.add(other);
+				}
+			}
+		}
+		for (Handicap d : Handicap.values()) {
+			remove(p, d, false);
+		}
+		state.save();
+		Component handicaps = Component.translatableWithFallback("handicap.message.death.handicaps", "your handicaps").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
+		announce(p, Component.translatableWithFallback("handicap.message.death", "Death took %s", handicaps));
+		Component name = p.getDisplayName().copy().withStyle(ChatFormatting.BOLD);
+		for (ServerPlayer other : others) {
+			announce(other, Component.translatableWithFallback("handicap.message.death.sync", "%s died, and death took %s too", name, handicaps));
+		}
 	}
 
 	public static void refresh(ServerPlayer p) {
@@ -639,7 +647,7 @@ public final class HandicapManager {
 			}
 		}
 		int flags = (HandicapConfig.permissionLevel() == 0 ? 64 : 0) | (state.sync() ? 32 : 0) | (rt.ocdType != 0 ? 16 : 0) | (seizing ? 1 : 0) | (rt.narcoSeconds > 0 ? 2 : 0) | (HandicapConfig.showDescriptions() ? 4 : 0)
-			| (state.stacking() ? 8 : 0);
+			| (state.stacking() ? 8 : 0) | (state.keepOnDeath() ? 256 : 0);
 		int timer = state.timerEnabled() ? state.ticksRemaining() : -1;
 		if (HandicapMod.platform().canSend(p)) {
 			rt.lastSync = new SyncPayload(mask, mask2, flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), off, off2);
