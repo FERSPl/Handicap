@@ -1,0 +1,157 @@
+name: curseforge
+run-name: CurseForge ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "GitHub release tag to publish (e.g. 1.9)"
+        required: true
+      again:
+        description: "Publish again even if this tag was already sent once"
+        type: boolean
+        default: false
+
+concurrency:
+  group: curseforge
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop if this tag was already published
+        if: ${{ !inputs.again }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list --repo "${{ github.repository }}" --workflow curseforge.yml --limit 100 \
+            --json databaseId,displayTitle \
+            --jq '[.[] | select(.displayTitle == "CurseForge ${{ inputs.tag }}" and .databaseId != ${{ github.run_id }})] | length')
+          if [ "$n" -gt 0 ]; then
+            echo "::error::CurseForge ${{ inputs.tag }} was already started before. Use Re-run failed jobs on that run, or tick 'again'."
+            exit 1
+          fi
+
+  forge-1-20-1:
+    needs: check
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: forge
+      mc: "1.20.1"
+      wait: 0
+
+  neoforge-1-21-1:
+    needs: forge-1-20-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: neoforge
+      mc: "1.21.1"
+      wait: 90
+
+  neoforge-26-1:
+    needs: neoforge-1-21-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: neoforge
+      mc: "26.1"
+      wait: 90
+
+  neoforge-26-2:
+    needs: neoforge-26-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: neoforge
+      mc: "26.2"
+      wait: 90
+
+  neoforge-26-3:
+    needs: neoforge-26-2
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: neoforge
+      mc: "26.3"
+      wait: 90
+
+  neoforge-26-4:
+    needs: neoforge-26-3
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: neoforge
+      mc: "26.4"
+      wait: 90
+
+  fabric-1-20-1:
+    needs: neoforge-26-4
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "1.20.1"
+      wait: 90
+
+  fabric-1-21-1:
+    needs: fabric-1-20-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "1.21.1"
+      wait: 90
+
+  fabric-26-1:
+    needs: fabric-1-21-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "26.1"
+      wait: 90
+
+  fabric-26-2:
+    needs: fabric-26-1
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "26.2"
+      wait: 90
+
+  fabric-26-3:
+    needs: fabric-26-2
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "26.3"
+      wait: 90
+
+  fabric-26-4:
+    needs: fabric-26-3
+    uses: ./.github/workflows/curseforge-one.yml
+    secrets: inherit
+    with:
+      tag: ${{ inputs.tag }}
+      loader: fabric
+      mc: "26.4"
+      wait: 90
