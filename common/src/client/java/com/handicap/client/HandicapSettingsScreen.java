@@ -231,7 +231,7 @@ public class HandicapSettingsScreen extends Screen {
 	}
 
 	public static void send(String key, int value) {
-		if (ClientState.sender != null) {
+		if (ClientState.sender != null && ClientEffects.serverHasMod()) {
 			ClientState.sender.accept(new SettingsPayload(key, value));
 		}
 	}
