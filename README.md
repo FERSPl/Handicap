@@ -155,7 +155,7 @@ You can also edit `config/handicap.json` by hand. On a dedicated server, `handic
 
 - Minecraft **26.4, 26.3, 26.2, 26.1, 1.21.1** or **1.20.1**
 - **Fabric**: [Fabric Loader](https://fabricmc.net/) **and** [Fabric API](https://modrinth.com/mod/fabric-api).
-- **NeoForge**: [NeoForge](https://neoforged.net/) 26.1.0.19-beta or newer for 26.x, 21.1 for 1.21.1.
+- **NeoForge**: [NeoForge](https://neoforged.net/) 26.4.0.33-beta or newer for 26.4, 21.1 or newer for 1.21.1, any version for 26.1, 26.2 and 26.3.
 - **Forge**: [Forge](https://files.minecraftforge.net/) 47 or newer.
 
 ❗️ Install the mod on the **client**, and also on the **server** if you play multiplayer.
