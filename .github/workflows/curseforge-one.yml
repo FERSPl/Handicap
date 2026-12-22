@@ -14,6 +14,9 @@ on:
       versions:
         type: string
         default: ""
+      loaders:
+        type: string
+        default: ""
       wait:
         type: number
         default: 90
@@ -49,7 +52,7 @@ jobs:
           version: ${{ inputs.tag }}+${{ inputs.loader }}+mc${{ inputs.mc }}
           version-type: release
           changelog-file: CHANGELOG.md
-          loaders: ${{ inputs.loader }}
+          loaders: ${{ inputs.loaders || inputs.loader }}
           game-versions: ${{ inputs.versions || inputs.mc }}
           game-version-filter: releases
           retry-attempts: 0

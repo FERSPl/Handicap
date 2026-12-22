@@ -154,7 +154,7 @@ You can also edit `config/handicap.json` by hand. On a dedicated server, `handic
 ### **Requirements**
 
 - Minecraft **26.4.x, 26.3, 26.2, 26.1.x, 1.21.1** or **1.20.1**
-- **Fabric**: [Fabric Loader](https://fabricmc.net/) **and** [Fabric API](https://modrinth.com/mod/fabric-api).
+- **Fabric**: [Fabric Loader](https://fabricmc.net/) **and** [Fabric API](https://modrinth.com/mod/fabric-api). [Quilt](https://quiltmc.org/) also works, up to 26.3.
 - **NeoForge**: [NeoForge](https://neoforged.net/) 26.4.0.33-beta or newer for 26.4 (26.4.1.x for Minecraft 26.4.1), 21.1 or newer for 1.21.1, any version for 26.1, 26.2 and 26.3.
 - **Forge**: [Forge](https://files.minecraftforge.net/) 47 or newer.
 
