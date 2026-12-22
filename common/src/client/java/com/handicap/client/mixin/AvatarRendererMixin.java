@@ -44,7 +44,7 @@ public abstract class AvatarRendererMixin {
 		}
 	}
 
-	@Inject(method = "renderHand", at = @At("TAIL"))
+	@Inject(method = "submitHand", at = @At("TAIL"))
 	private void handicap$castInHand(PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier skin,
 			ModelPart arm, boolean sleeve, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
