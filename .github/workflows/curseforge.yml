@@ -64,6 +64,10 @@ jobs:
       tag: ${{ inputs.tag }}
       loader: neoforge
       mc: "26.1"
+      versions: |
+        26.1
+        26.1.1
+        26.1.2
       wait: 90
 
   neoforge-26-2:
@@ -127,6 +131,10 @@ jobs:
       tag: ${{ inputs.tag }}
       loader: fabric
       mc: "26.1"
+      versions: |
+        26.1
+        26.1.1
+        26.1.2
       wait: 90
 
   fabric-26-2:
