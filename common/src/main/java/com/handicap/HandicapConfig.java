@@ -161,8 +161,8 @@ public final class HandicapConfig {
 		return hudScale;
 	}
 
-	public static void cycleHudScale(int step) {
-		hudScale = Math.floorMod(hudScale + step, MAX_HUD_SCALE + 1);
+	public static void setHudScale(int scale) {
+		hudScale = Math.max(0, Math.min(MAX_HUD_SCALE, scale));
 	}
 
 	public static boolean hudBackground() {
