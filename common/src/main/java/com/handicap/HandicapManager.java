@@ -172,7 +172,7 @@ public final class HandicapManager {
 		}
 		List<ServerPlayer> players = new ArrayList<>(server.getPlayerList().getPlayers());
 		switch (key) {
-			case "stacking" -> state.setStacking(value == 1);
+			case "stacking" -> state.setMaxHandicaps(value <= 0 ? 1 : value == 1 ? 0 : value);
 			case "death" -> state.setKeepOnDeath(value == 1);
 			case "timer" -> {
 				if (value <= 0) {
@@ -181,7 +181,6 @@ public final class HandicapManager {
 					state.setTimerSeconds(Math.max(5, value));
 				}
 			}
-			case "max" -> state.setMaxHandicaps(Math.max(0, value));
 			case "duration" -> state.setDurationSeconds(value <= 0 ? 0 : Math.max(5, value));
 			case "sync" -> {
 				state.setSync(value == 1);
@@ -326,7 +325,7 @@ public final class HandicapManager {
 			}
 			syncedTick = server.getTickCount();
 		}
-		int limit = state.stacking() ? state.maxHandicaps() : 1;
+		int limit = state.maxHandicaps();
 		if (limit > 0) {
 			trim(p, limit - 1, null);
 		}

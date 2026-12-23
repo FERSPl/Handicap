@@ -3,6 +3,10 @@ package com.handicap.client;
 import com.handicap.HandicapConfig;
 import com.handicap.SettingsPayload;
 
+import java.util.Locale;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -12,26 +16,26 @@ import net.minecraft.server.permissions.Permissions;
 
 public class HandicapSettingsScreen extends Screen {
 	private static final int[] TIMER = {0, 60, 120, 300, 600, 900, 1200, 1800, 3600};
-	private static final int[] MAX = {0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20};
+	private static final int[] STACKING = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 1};
 	private static final int[] DURATION = {0, 60, 120, 300, 600, 900, 1800, 3600};
-	private static final int VALUE = 0xF2A0A3;
+	private static final int[] HUD_SCALE = IntStream.rangeClosed(0, HandicapConfig.MAX_HUD_SCALE).toArray();
+	static final int VALUE = 0xF2A0A3;
 
 	private final Screen parent;
 	private Button position;
 	private Button background;
 	private Button list;
 	private Button hud;
-	private Button scale;
+	private StepSlider scale;
 	private Button language;
 	private static int tab;
 	private String note = "";
 	private int noteY;
 	private Button sync;
-	private Button stacking;
+	private StepSlider stacking;
 	private Button death;
-	private Button timer;
-	private Button max;
-	private Button duration;
+	private StepSlider timer;
+	private StepSlider duration;
 	private Button descriptions;
 	private Button permission;
 	private boolean inWorld;
@@ -59,8 +63,9 @@ public class HandicapSettingsScreen extends Screen {
 			: !modOnServer ? "The server doesn't have the Handicap mod." : "You need operator permission to change this.";
 		this.inWorld = inWorld;
 		this.editRules = editRules;
-		position = background = list = hud = scale = language = null;
-		sync = stacking = death = timer = max = duration = permission = descriptions = null;
+		position = background = list = hud = language = null;
+		sync = death = permission = descriptions = null;
+		scale = stacking = timer = duration = null;
 		int y = Math.max(32, this.height / 2 - 70);
 		String[] tabs = {"Display", "Game rules", "Server"};
 		for (int i = 0; i < tabs.length; i++) {
@@ -91,10 +96,12 @@ public class HandicapSettingsScreen extends Screen {
 				HandicapConfig.save();
 			}).bounds(left + 160, y, 150, 20).tooltip(tip("Show or hide the handicap list on your screen while playing.")).build());
 			y += 24;
-			scale = addRenderableWidget(Button.builder(Component.empty(), b -> {
-				HandicapConfig.cycleHudScale(1);
-				HandicapConfig.save();
-			}).bounds(left, y, 150, 20).tooltip(tip("Size of the handicap list on your screen. Auto follows the Minecraft GUI scale.")).build());
+			scale = addRenderableWidget(new StepSlider(left, y, "HUD scale", HUD_SCALE,
+				value -> value == 0 ? "Auto" : String.valueOf(value), value -> {
+					HandicapConfig.setHudScale(value);
+					HandicapConfig.save();
+				}));
+			scale.setTooltip(tip("Size of the handicap list on your screen. Auto follows the Minecraft GUI scale."));
 			language = addRenderableWidget(Button.builder(Component.empty(), b -> {
 				HandicapConfig.cycleLanguage(1);
 				HandicapConfig.save();
@@ -104,17 +111,15 @@ public class HandicapSettingsScreen extends Screen {
 		} else if (tab == 1) {
 			sync = rule(editRules, locked, left, y, "Everyone gets the same handicaps: when a player gets or loses one, all players do.",
 				b -> send("sync", ClientState.sync() ? 0 : 1));
-			stacking = rule(editRules, locked, left + 160, y, "On: handicaps add up. Off: a new handicap replaces the previous one.",
-				b -> send("stacking", ClientState.stacking() ? 0 : 1));
+			stacking = slider(editRules, locked, left + 160, y, "Off: a new handicap replaces the previous one. On: handicaps add up to this number, then the oldest is removed.",
+				"Stacking", STACKING, HandicapSettingsScreen::stackingText);
 			y += 22;
-			timer = rule(editRules, locked, left, y, "How often everyone gets a new random handicap.",
-				b -> send("timer", next(TIMER, ClientState.timer < 0 ? 0 : ClientState.interval)));
-			max = rule(editRules, locked, left + 160, y, "The most handicaps a player can have. When a new one goes over it, the oldest is removed.",
-				b -> send("max", next(MAX, ClientState.maxHandicaps)));
+			timer = slider(editRules, locked, left, y, "How often everyone gets a new random handicap.",
+				"Timer", TIMER, HandicapSettingsScreen::time);
+			duration = slider(editRules, locked, left + 160, y, "How long each handicap lasts before it wears off on its own.",
+				"Duration", DURATION, HandicapSettingsScreen::time);
 			y += 22;
-			duration = rule(editRules, locked, left, y, "How long each handicap lasts before it wears off on its own.",
-				b -> send("duration", next(DURATION, ClientState.duration)));
-			death = rule(editRules, locked, left + 160, y, "On: players keep their handicaps when they die. Off: dying removes all of them.",
+			death = rule(editRules, locked, left, y, "On: players keep their handicaps when they die. Off: dying removes all of them.",
 				b -> send("death", ClientState.keepOnDeath() ? 0 : 1));
 			y += 22;
 			Button disabled = addRenderableWidget(Button.builder(Component.literal("Disabled handicaps..."), b -> this.minecraft.setScreen(new HandicapListScreen(this)))
@@ -172,28 +177,30 @@ public class HandicapSettingsScreen extends Screen {
 		return button;
 	}
 
+	private StepSlider slider(boolean edit, String locked, int x, int y, String help, String name, int[] steps, IntFunction<String> text) {
+		StepSlider slider = addRenderableWidget(new StepSlider(x, y, name, steps, text, value -> send(name.toLowerCase(Locale.ROOT), value)));
+		slider.setTooltip(tip(edit ? help : locked));
+		slider.active = edit;
+		return slider;
+	}
+
 	private void refresh() {
 		String pos = HandicapConfig.hudPosition().replace('_', ' ');
 		label(position, "Position", Character.toUpperCase(pos.charAt(0)) + pos.substring(1));
 		label(background, "Background", HandicapConfig.hudBackground() ? "On" : "Off");
 		label(hud, "HUD", HandicapConfig.hudShown() ? "Shown" : "Hidden");
-		label(scale, "HUD scale", HandicapConfig.hudScale() == 0 ? "Auto" : String.valueOf(HandicapConfig.hudScale()));
+		if (scale != null) {
+			scale.sync(HandicapConfig.hudScale());
+		}
 		label(language, "Language", HandicapConfig.languageName());
 		label(list, "List", HandicapConfig.coloredNames() ? "Colored text" : "Dots");
 		label(sync, "Synchronization", ClientState.sync() ? "On" : "Off");
-		label(stacking, "Stacking", ClientState.stacking() ? "On" : "Off");
 		label(death, "Keep on death", ClientState.keepOnDeath() ? "On" : "Off");
-		label(timer, "Timer", time(ClientState.timer < 0 ? 0 : ClientState.interval));
-		if (max != null) {
-			max.active = editRules && ClientState.stacking();
-			if (editRules) {
-				max.setTooltip(tip(ClientState.stacking()
-					? "The most handicaps a player can have. When a new one goes over it, the oldest is removed."
-					: "Only used when stacking is on: with stacking off, a player has one handicap at a time."));
-			}
+		if (stacking != null) {
+			stacking.sync(!ClientState.stacking() ? 0 : ClientState.maxHandicaps == 0 ? 1 : ClientState.maxHandicaps);
+			timer.sync(ClientState.timer < 0 ? 0 : ClientState.interval);
+			duration.sync(ClientState.duration);
 		}
-		label(max, "Max", ClientState.maxHandicaps <= 0 ? "Off" : String.valueOf(ClientState.maxHandicaps));
-		label(duration, "Duration", time(ClientState.duration));
 		boolean player = inWorld ? ClientState.permissionPlayer() : HandicapConfig.permissionLevel() == 0;
 		label(permission, "Permission", player ? "Player" : "Operator");
 		boolean shown = inWorld ? ClientState.showDescriptions() : HandicapConfig.showDescriptions();
@@ -236,13 +243,8 @@ public class HandicapSettingsScreen extends Screen {
 		}
 	}
 
-	private static int next(int[] steps, int current) {
-		for (int step : steps) {
-			if (step > current) {
-				return step;
-			}
-		}
-		return steps[0];
+	private static String stackingText(int value) {
+		return value == 0 ? "Off" : "On (" + (value == 1 ? "∞" : value) + ")";
 	}
 
 	private static String time(int seconds) {
