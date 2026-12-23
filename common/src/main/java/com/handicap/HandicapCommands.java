@@ -48,6 +48,8 @@ public final class HandicapCommands {
 		return builder.buildFuture();
 	};
 
+	private static final SuggestionProvider<CommandSourceStack> NO_SUGGESTIONS = (ctx, builder) -> builder.buildFuture();
+
 	private HandicapCommands() {
 	}
 
@@ -80,8 +82,15 @@ public final class HandicapCommands {
 				.executes(HandicapCommands::settingsStatus)
 				.then(Commands.literal("stacking")
 					.executes(HandicapCommands::stackingStatus)
+					.then(Commands.literal("off")
+						.executes(ctx -> stackingSet(ctx, 1)))
+					.then(Commands.literal("on")
+						.executes(ctx -> stackingSet(ctx, 0)))
+					.then(Commands.argument("count", IntegerArgumentType.integer(2, Handicap.values().length))
+						.executes(ctx -> stackingSet(ctx, IntegerArgumentType.getInteger(ctx, "count"))))
 					.then(Commands.argument("enabled", BoolArgumentType.bool())
-						.executes(HandicapCommands::stackingSet)))
+						.suggests(NO_SUGGESTIONS)
+						.executes(ctx -> stackingSet(ctx, BoolArgumentType.getBool(ctx, "enabled") ? 0 : 1))))
 				.then(Commands.literal("disable")
 					.then(Commands.argument("handicap", StringArgumentType.word())
 						.suggests(TOGGLE_SUGGESTIONS)
@@ -103,12 +112,6 @@ public final class HandicapCommands {
 					.then(Commands.argument("minutes", DoubleArgumentType.doubleArg(0.1, 10000.0))
 						.suggests(MINUTES_SUGGESTIONS)
 						.executes(HandicapCommands::timerSet)))
-				.then(Commands.literal("max")
-					.executes(HandicapCommands::maxStatus)
-					.then(Commands.literal("off")
-						.executes(ctx -> maxSet(ctx, 0)))
-					.then(Commands.argument("count", IntegerArgumentType.integer(1, Handicap.values().length))
-						.executes(ctx -> maxSet(ctx, IntegerArgumentType.getInteger(ctx, "count")))))
 				.then(Commands.literal("duration")
 					.executes(HandicapCommands::durationStatus)
 					.then(Commands.literal("off")
@@ -271,38 +274,11 @@ public final class HandicapCommands {
 		}
 		HandicapState s = HandicapManager.state();
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
-		String max = s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
-		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration
+		final String text = "Timer: " + timer + " | Stacking: " + stackingName(s) + " | Duration: " + duration
 			+ " | Keep on death: " + s.keepOnDeath();
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration|death|disable|enable|disabled>"), false);
-		return 1;
-	}
-
-	private static int maxStatus(CommandContext<CommandSourceStack> ctx) {
-		if (!ready(ctx)) {
-			return 0;
-		}
-		int max = HandicapManager.state().maxHandicaps();
-		final String text = max > 0
-			? "Max: " + max + " handicaps. When a new one goes over it, the oldest is removed."
-			: "Max is off: there is no limit.";
-		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings max <count|off>"), false);
-		return 1;
-	}
-
-	private static int maxSet(CommandContext<CommandSourceStack> ctx, int max) {
-		if (!ready(ctx)) {
-			return 0;
-		}
-		HandicapManager.state().setMaxHandicaps(max);
-		HandicapManager.state().save();
-		final String text = max > 0
-			? "Max set to " + max + " handicaps: the oldest is removed when a new one goes over it."
-			: "Max turned off: there is no limit.";
-		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|duration|death|disable|enable|disabled>"), false);
 		return 1;
 	}
 
@@ -365,28 +341,34 @@ public final class HandicapCommands {
 		return 1;
 	}
 
+	private static String stackingName(HandicapState s) {
+		return !s.stacking() ? "off" : s.maxHandicaps() > 0 ? String.valueOf(s.maxHandicaps()) : "on";
+	}
+
+	private static String stackingRule(int max) {
+		return max == 1 ? "a new handicap replaces the previous one."
+			: max > 0 ? "handicaps add up to " + max + ", then the oldest is removed."
+			: "handicaps add up without limit.";
+	}
+
 	private static int stackingStatus(CommandContext<CommandSourceStack> ctx) {
 		if (!ready(ctx)) {
 			return 0;
 		}
-		final String text = HandicapManager.state().stacking()
-			? "Stacking is on: handicaps add up."
-			: "Stacking is off: a new handicap replaces the previous one.";
+		HandicapState s = HandicapManager.state();
+		final String text = "Stacking is " + (s.stacking() ? "on: " : "off: ") + stackingRule(s.maxHandicaps());
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings stacking <true|false>"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings stacking <off|on|count>"), false);
 		return 1;
 	}
 
-	private static int stackingSet(CommandContext<CommandSourceStack> ctx) {
+	private static int stackingSet(CommandContext<CommandSourceStack> ctx, int max) {
 		if (!ready(ctx)) {
 			return 0;
 		}
-		boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
-		HandicapManager.state().setStacking(enabled);
+		HandicapManager.state().setMaxHandicaps(max);
 		HandicapManager.state().save();
-		final String text = enabled
-			? "Stacking turned on: handicaps now add up."
-			: "Stacking turned off: a new handicap now replaces the previous one.";
+		final String text = "Stacking turned " + (max == 1 ? "off: " : "on: ") + stackingRule(max);
 		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
 		return 1;
 	}
