@@ -87,20 +87,6 @@ public enum Handicap {
 		return Component.translatable("handicap.handicap." + id + ".desc");
 	}
 
-	static {
-		if (values().length > 128) {
-			throw new IllegalStateException("Handicap only supports 128 handicaps, found " + values().length);
-		}
-	}
-
-	public long bit() {
-		return 1L << (ordinal() & 63);
-	}
-
-	public boolean high() {
-		return ordinal() >= 64;
-	}
-
 	public static Handicap byId(String id) {
 		String wanted = id.toLowerCase(Locale.ROOT);
 		for (Handicap d : values()) {
