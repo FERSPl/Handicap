@@ -84,8 +84,8 @@ public final class ClientState {
 
 	public static void reset() {
 		synced = false;
-		active.clear();
-		disabled.clear();
+		active = EnumSet.noneOf(Handicap.class);
+		disabled = EnumSet.noneOf(Handicap.class);
 		flags = 0;
 		timer = -1;
 		maxHandicaps = 0;
