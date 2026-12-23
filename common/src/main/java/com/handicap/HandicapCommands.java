@@ -33,6 +33,14 @@ public final class HandicapCommands {
 		return SharedSuggestionProvider.suggest(options, builder);
 	};
 
+	private static final SuggestionProvider<CommandSourceStack> TOGGLE_SUGGESTIONS = (ctx, builder) -> {
+		List<String> options = new ArrayList<>(List.of("all"));
+		for (Handicap d : Handicap.values()) {
+			options.add(d.id);
+		}
+		return SharedSuggestionProvider.suggest(options, builder);
+	};
+
 	private static final SuggestionProvider<CommandSourceStack> MINUTES_SUGGESTIONS = (ctx, builder) -> {
 		for (String value : new String[] {"1", "5", "10", "30"}) {
 			builder.suggest(value, Component.literal("minutes"));
@@ -74,6 +82,16 @@ public final class HandicapCommands {
 					.executes(HandicapCommands::stackingStatus)
 					.then(Commands.argument("enabled", BoolArgumentType.bool())
 						.executes(HandicapCommands::stackingSet)))
+				.then(Commands.literal("disable")
+					.then(Commands.argument("handicap", StringArgumentType.word())
+						.suggests(TOGGLE_SUGGESTIONS)
+						.executes(ctx -> toggle(ctx, true))))
+				.then(Commands.literal("enable")
+					.then(Commands.argument("handicap", StringArgumentType.word())
+						.suggests(TOGGLE_SUGGESTIONS)
+						.executes(ctx -> toggle(ctx, false))))
+				.then(Commands.literal("disabled")
+					.executes(HandicapCommands::disabledList))
 				.then(Commands.literal("death")
 					.executes(HandicapCommands::deathStatus)
 					.then(Commands.argument("keep", BoolArgumentType.bool())
@@ -258,7 +276,7 @@ public final class HandicapCommands {
 		final String text = "Timer: " + timer + " | Stacking: " + s.stacking() + " | Max: " + max + " | Duration: " + duration
 			+ " | Keep on death: " + s.keepOnDeath();
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration|death>"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|max|duration|death|disable|enable|disabled>"), false);
 		return 1;
 	}
 
@@ -430,5 +448,74 @@ public final class HandicapCommands {
 			sb.append(sec).append(" s");
 		}
 		return sb.toString().trim();
+	}
+
+	private static int toggle(CommandContext<CommandSourceStack> ctx, boolean disable) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		String value = StringArgumentType.getString(ctx, "handicap").toLowerCase(Locale.ROOT);
+		List<Handicap> chosen = new ArrayList<>();
+		if (value.equals("all")) {
+			chosen.addAll(List.of(Handicap.values()));
+		} else {
+			Handicap d = Handicap.byId(value);
+			if (d == null) {
+				ctx.getSource().sendFailure(Component.literal("Unknown handicap: " + value));
+				return 0;
+			}
+			chosen.add(d);
+		}
+		HandicapState state = HandicapManager.state();
+		List<ServerPlayer> players = ctx.getSource().getServer().getPlayerList().getPlayers();
+		int changed = 0;
+		for (Handicap d : chosen) {
+			if (state.isDisabled(d) == disable) {
+				continue;
+			}
+			if (disable) {
+				for (ServerPlayer p : players) {
+					HandicapManager.remove(p, d, true);
+				}
+			}
+			state.setDisabled(d, disable);
+			changed++;
+		}
+		state.save();
+		for (ServerPlayer p : players) {
+			HandicapManager.refresh(p);
+		}
+		final int count = changed;
+		final Component text = chosen.size() == 1
+			? chosen.get(0).displayName().copy().append(count == 0
+				? (disable ? " is already disabled." : " is already enabled.")
+				: (disable ? " is now disabled: nobody can get it." : " is now enabled again."))
+			: Component.literal((disable ? "Handicaps disabled: " : "Handicaps enabled: ") + count);
+		ctx.getSource().sendSuccess(() -> text, count > 0);
+		return count;
+	}
+
+	private static int disabledList(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		HandicapState state = HandicapManager.state();
+		MutableComponent text = Component.literal("Disabled handicaps: ");
+		int count = 0;
+		for (Handicap d : Handicap.values()) {
+			if (state.isDisabled(d)) {
+				if (count > 0) {
+					text.append(", ");
+				}
+				text.append(d.displayName());
+				count++;
+			}
+		}
+		if (count == 0) {
+			text = Component.literal("No handicap is disabled.");
+		}
+		final Component result = text;
+		ctx.getSource().sendSuccess(() -> result, false);
+		return count;
 	}
 }
