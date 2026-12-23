@@ -85,7 +85,7 @@ public class HandicapForge {
 	}
 
 	private static void registerMessages() {
-		CHANNEL.messageBuilder(SyncPayload.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+		CHANNEL.messageBuilder(SyncPayload.class, 3, NetworkDirection.PLAY_TO_CLIENT)
 			.encoder(SyncPayload::write)
 			.decoder(SyncPayload::read)
 			.consumerMainThread((payload, context) -> ClientState.apply(payload))
