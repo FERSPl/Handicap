@@ -40,7 +40,6 @@ public final class HandicapState {
 
 	private final Path file;
 	private boolean timerEnabled = true;
-	private boolean stacking = true;
 	private boolean keepOnDeath = true;
 	private boolean sync = false;
 	private final EnumSet<Handicap> disabled = EnumSet.noneOf(Handicap.class);
@@ -66,7 +65,6 @@ public final class HandicapState {
 				Data data = GSON.fromJson(reader, Data.class);
 				if (data != null) {
 					state.timerEnabled = data.timerEnabled;
-					state.stacking = data.stacking;
 					state.keepOnDeath = data.keepOnDeath;
 					state.sync = data.sync;
 					if (data.disabled != null) {
@@ -101,7 +99,7 @@ public final class HandicapState {
 							state.armor.put(UUID.fromString(e.getKey()), new HashMap<>(e.getValue()));
 						}
 					}
-					state.maxHandicaps = Math.max(0, data.maxHandicaps);
+					state.maxHandicaps = data.stacking ? Math.max(0, data.maxHandicaps) : 1;
 					state.durationSeconds = Math.max(0, data.durationSeconds);
 					if (data.ages != null) {
 						for (Map.Entry<String, Map<String, Integer>> e : data.ages.entrySet()) {
@@ -133,7 +131,7 @@ public final class HandicapState {
 	public void save() {
 		Data data = new Data();
 		data.timerEnabled = timerEnabled;
-		data.stacking = stacking;
+		data.stacking = stacking();
 		data.keepOnDeath = keepOnDeath;
 		data.sync = sync;
 		for (Handicap d : disabled) {
@@ -313,11 +311,7 @@ public final class HandicapState {
 	}
 
 	public boolean stacking() {
-		return stacking;
-	}
-
-	public void setStacking(boolean stacking) {
-		this.stacking = stacking;
+		return maxHandicaps != 1;
 	}
 
 	public boolean keepOnDeath() {
