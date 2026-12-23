@@ -2,13 +2,14 @@ package com.handicap.client;
 
 import com.handicap.Handicap;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 public final class ClientState {
-	public static volatile long mask = 0L;
-	public static volatile long mask2 = 0L;
+	public static volatile Set<Handicap> active = EnumSet.noneOf(Handicap.class);
 	public static volatile int interval = 600;
 	public static volatile int duration = 0;
-	public static volatile long disabled = 0L;
-	public static volatile long disabled2 = 0L;
+	public static volatile Set<Handicap> disabled = EnumSet.noneOf(Handicap.class);
 	public static volatile java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sender;
 	public static volatile int flags = 0;
 	public static volatile int timer = -1;
@@ -18,11 +19,11 @@ public final class ClientState {
 	}
 
 	public static boolean has(Handicap d) {
-		return ((d.high() ? mask2 : mask) & d.bit()) != 0;
+		return active.contains(d);
 	}
 
 	public static boolean disabled(Handicap d) {
-		return ((d.high() ? disabled2 : disabled) & d.bit()) != 0;
+		return disabled.contains(d);
 	}
 
 	public static boolean permissionPlayer() {
@@ -45,8 +46,7 @@ public final class ClientState {
 
 	public static void apply(com.handicap.SyncPayload payload) {
 		synced = true;
-		mask = payload.mask();
-		mask2 = payload.mask2();
+		active = payload.active();
 		flags = payload.flags() & ~OPEN_SETTINGS;
 		if ((payload.flags() & OPEN_SETTINGS) != 0) {
 			openSettings = true;
@@ -56,7 +56,6 @@ public final class ClientState {
 		maxHandicaps = payload.maxHandicaps();
 		duration = payload.duration();
 		disabled = payload.disabled();
-		disabled2 = payload.disabled2();
 	}
 
 	public static boolean seizing() {
@@ -85,10 +84,8 @@ public final class ClientState {
 
 	public static void reset() {
 		synced = false;
-		mask = 0L;
-		mask2 = 0L;
-		disabled = 0L;
-		disabled2 = 0L;
+		active = EnumSet.noneOf(Handicap.class);
+		disabled = EnumSet.noneOf(Handicap.class);
 		flags = 0;
 		timer = -1;
 		maxHandicaps = 0;
