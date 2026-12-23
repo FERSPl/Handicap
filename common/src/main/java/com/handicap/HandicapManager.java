@@ -628,29 +628,11 @@ public final class HandicapManager {
 			p.hurt(p.damageSources().generic(), 4.0f);
 		}
 
-		long mask = 0L;
-		long mask2 = 0L;
-		for (Handicap d : set) {
-			if (d.high()) {
-				mask2 |= d.bit();
-			} else {
-				mask |= d.bit();
-			}
-		}
-		long off = 0L;
-		long off2 = 0L;
-		for (Handicap d : state.disabled()) {
-			if (d.high()) {
-				off2 |= d.bit();
-			} else {
-				off |= d.bit();
-			}
-		}
 		int flags = (HandicapConfig.permissionLevel() == 0 ? 64 : 0) | (state.sync() ? 32 : 0) | (rt.ocdType != 0 ? 16 : 0) | (seizing ? 1 : 0) | (rt.narcoSeconds > 0 ? 2 : 0) | (HandicapConfig.showDescriptions() ? 4 : 0)
 			| (state.stacking() ? 8 : 0) | (state.keepOnDeath() ? 256 : 0);
 		int timer = state.timerEnabled() ? state.ticksRemaining() : -1;
 		if (HandicapMod.platform().canSend(p)) {
-			rt.lastSync = new SyncPayload(mask, mask2, flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), off, off2);
+			rt.lastSync = new SyncPayload(state.get(p.getUUID()), flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), state.disabled());
 			HandicapMod.platform().send(p, rt.lastSync);
 		}
 
@@ -892,8 +874,8 @@ public final class HandicapManager {
 			return false;
 		}
 		SyncPayload s = rt.lastSync;
-		HandicapMod.platform().send(p, new SyncPayload(s.mask(), s.mask2(), s.flags() | ClientState.OPEN_SETTINGS, s.timer(), s.interval(),
-			s.maxHandicaps(), s.duration(), s.disabled(), s.disabled2()));
+		HandicapMod.platform().send(p, new SyncPayload(s.active(), s.flags() | ClientState.OPEN_SETTINGS, s.timer(), s.interval(),
+			s.maxHandicaps(), s.duration(), s.disabled()));
 		return true;
 	}
 
