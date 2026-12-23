@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.EnumSet;
 
 public record SyncPayload(EnumSet<Handicap> active, int flags, int timer, int interval, int maxHandicaps, int duration, EnumSet<Handicap> disabled) implements CustomPacketPayload {
-	public static final CustomPacketPayload.Type<SyncPayload> TYPE = new CustomPacketPayload.Type<>(HandicapMod.id("sync"));
+	public static final CustomPacketPayload.Type<SyncPayload> TYPE = new CustomPacketPayload.Type<>(HandicapMod.id("sync2"));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, SyncPayload> CODEC = CustomPacketPayload.codec(SyncPayload::write, SyncPayload::read);
 
