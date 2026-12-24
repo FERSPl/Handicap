@@ -17,6 +17,7 @@
 		"AbstractClientPlayerMixin",
 		"PlayerInfoMixin",
 		"KeyboardInputMixin",
+		"HudAccessor",
 		"ClientInputAccessor",
 		"LanguageMixin"
 	],
