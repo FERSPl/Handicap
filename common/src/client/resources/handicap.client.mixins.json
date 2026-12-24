@@ -15,6 +15,7 @@
 		"AbstractClientPlayerMixin",
 		"PlayerInfoMixin",
 		"KeyboardInputMixin",
+		"HudAccessor",
 		"GameRendererAccessor",
 		"StiffNeckMixin",
 		"GameRendererTiltMixin",
