@@ -101,6 +101,7 @@ public final class ClientEffects {
 			flashTicks = 0;
 			migraineTicks = 0;
 			lastSlot = -1;
+			ActionBar.clear();
 			return;
 		}
 		checkServer(mc, p);
@@ -135,7 +136,7 @@ public final class ClientEffects {
 				tried = true;
 			}
 			if (tried) {
-				overlay(p, Component.literal("You can't let go of this item!"));
+				ActionBar.showIfFree(mc, p, Component.literal("You can't let go of this item!"));
 			}
 		}
 
@@ -157,10 +158,14 @@ public final class ClientEffects {
 			} else {
 				migraineTicks = 400;
 				migraineCooldown = 800 + rnd.nextInt(800);
-				overlay(p, Component.literal("A migraine is starting..."));
+				ActionBar.queue(Component.literal("A migraine is starting..."), () -> migraineTicks > 0);
 			}
 		} else {
 			migraineTicks = 0;
+		}
+
+		if (!mc.isPaused()) {
+			ActionBar.tick(mc, p);
 		}
 
 		List<Identifier> desired = new ArrayList<>();
@@ -267,7 +272,7 @@ public final class ClientEffects {
 				}
 			} else if (rnd.nextInt(1800) == 0) {
 				sleepwalkTicks = 60;
-				overlay(p, Component.literal("You are sleepwalking..."));
+				ActionBar.queue(Component.literal("You are sleepwalking..."), () -> sleepwalkTicks > 0);
 			}
 		} else {
 			sleepwalkTicks = 0;
@@ -345,7 +350,7 @@ public final class ClientEffects {
 				p.setXRot(Math.clamp(p.getXRot() + Mth.sin(wobbleTick * 0.2f) * 1.5f, -90.0f, 90.0f));
 			} else if (rnd.nextInt(400) == 0) {
 				vertigoTicks = 140;
-				overlay(p, Component.literal("Everything is spinning around you..."));
+				ActionBar.queue(Component.literal("Everything is spinning around you..."), () -> vertigoTicks > 0);
 			}
 		} else {
 			vertigoTicks = 0;
@@ -392,12 +397,6 @@ public final class ClientEffects {
 		if (altered != textAltered) {
 			textAltered = altered;
 			mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-		}
-	}
-
-	private static void overlay(LocalPlayer p, Component message) {
-		if ((ClientState.flags & 16) == 0) {
-			p.sendOverlayMessage(message);
 		}
 	}
 
