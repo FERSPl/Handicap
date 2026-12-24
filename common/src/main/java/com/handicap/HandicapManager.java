@@ -246,7 +246,7 @@ public final class HandicapManager {
 			announceNew(p, d);
 		}
 		if ((d == Handicap.PARAPLEGIA || d == Handicap.AMPUTATED_LEG)
-			&& state.has(p.getUUID(), Handicap.PARAPLEGIA) && state.has(p.getUUID(), Handicap.AMPUTATED_LEG)) {
+			&& state.has(p.getUUID(), Handicap.PARAPLEGIA)) {
 			RUNTIME.computeIfAbsent(p.getUUID(), k -> new Runtime()).wheelchairHint = 8;
 		}
 		refresh(p);
