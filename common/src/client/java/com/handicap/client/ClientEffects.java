@@ -1,5 +1,6 @@
 package com.handicap.client;
 
+import com.handicap.Episodes;
 import com.handicap.client.mixin.GameRendererAccessor;
 import com.handicap.Handicap;
 import com.handicap.HandicapMod;
@@ -99,7 +100,27 @@ public final class ClientEffects {
 
 	private static final String[] FAKE_NAMES = {"Herobrine", "Steve_", "xX_Shadow_Xx", "Entity303"};
 
+	private static Boolean episodePaused = null;
+
 	private ClientEffects() {
+	}
+
+	public static boolean active(Handicap d) {
+		return ClientState.has(d) && !(ClientState.episodesPaused() && Episodes.HANDICAPS.contains(d));
+	}
+
+	private static void tickEpisodes() {
+		boolean easy = ClientState.easy() && Episodes.HANDICAPS.stream().anyMatch(ClientState::has);
+		Boolean before = episodePaused;
+		episodePaused = easy ? ClientState.episodesPaused() : null;
+		if (before == null || episodePaused == null || before.equals(episodePaused)) {
+			return;
+		}
+		if (episodePaused) {
+			ActionBar.queue(Component.translatable("handicap.message.better").withStyle(ChatFormatting.GREEN), () -> Boolean.TRUE.equals(episodePaused));
+		} else {
+			ActionBar.queue(Component.translatable("handicap.message.episode"), () -> Boolean.FALSE.equals(episodePaused));
+		}
 	}
 
 	private static int joinTicks;
@@ -136,6 +157,7 @@ public final class ClientEffects {
 			flashTicks = 0;
 			migraineTicks = 0;
 			lastSlot = -1;
+			episodePaused = null;
 			ActionBar.clear();
 			return;
 		}
@@ -200,32 +222,33 @@ public final class ClientEffects {
 		}
 
 		if (!mc.isPaused()) {
+			tickEpisodes();
 			ActionBar.tick(mc, p);
 		}
 
 		List<ResourceLocation> desired = new ArrayList<>();
-		if (ClientState.has(Handicap.INVERTED_VISION)) {
+		if (active(Handicap.INVERTED_VISION)) {
 			desired.add(FLIP_EFFECT);
 		}
-		if (ClientState.has(Handicap.DEREALIZATION)) {
+		if (active(Handicap.DEREALIZATION)) {
 			desired.add(DEREALIZATION_EFFECT);
 		}
 		if (ClientState.has(Handicap.COLOR_BLIND)) {
 			desired.add(COLOR_BLIND_EFFECT);
 		}
-		if (ClientState.has(Handicap.VISUAL_AGNOSIA)) {
+		if (active(Handicap.VISUAL_AGNOSIA)) {
 			desired.add(AGNOSIA_EFFECT);
 		}
-		if (ClientState.has(Handicap.DOUBLE_VISION)) {
+		if (active(Handicap.DOUBLE_VISION)) {
 			desired.add(DOUBLE_VISION_EFFECT);
 		}
-		if (ClientState.has(Handicap.MYOPIA)) {
+		if (active(Handicap.MYOPIA)) {
 			desired.add(MYOPIA_EFFECT);
 		}
-		if (ClientState.has(Handicap.HYPEROPIA)) {
+		if (active(Handicap.HYPEROPIA)) {
 			desired.add(HYPEROPIA_EFFECT);
 		}
-		if (ClientState.has(Handicap.TUNNEL_VISION)) {
+		if (active(Handicap.TUNNEL_VISION)) {
 			desired.add(TUNNEL_EFFECT);
 		}
 		if (migraineTicks > 0) {
@@ -234,7 +257,7 @@ public final class ClientEffects {
 		if (flashTicks > 0) {
 			desired.add(glowEffect(flashTicks));
 		}
-		if (ClientState.has(Handicap.BLIND) && optifineShaders()) {
+		if (active(Handicap.BLIND) && optifineShaders()) {
 			desired.add(BLIND_EFFECT);
 		}
 		if (!desired.isEmpty()) {
@@ -367,7 +390,7 @@ public final class ClientEffects {
 
 		setLegModifier(p, ClientState.has(Handicap.AMPUTATED_LEG) && p.onGround());
 
-		if (ClientState.has(Handicap.PARKINSONS)) {
+		if (active(Handicap.PARKINSONS)) {
 			p.setYRot(p.getYRot() + (rnd.nextFloat() - 0.5f) * 1.2f);
 			p.setXRot(Mth.clamp(p.getXRot() + (rnd.nextFloat() - 0.5f) * 1.2f, -90.0f, 90.0f));
 		}
