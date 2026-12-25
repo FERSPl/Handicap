@@ -25,6 +25,7 @@ public final class HandicapState {
 		boolean timerEnabled = true;
 		boolean stacking = true;
 		boolean keepOnDeath = true;
+		boolean easy = false;
 		boolean sync = false;
 		List<String> disabled = new ArrayList<>();
 		int timerSeconds = 600;
@@ -41,6 +42,7 @@ public final class HandicapState {
 	private final Path file;
 	private boolean timerEnabled = true;
 	private boolean keepOnDeath = true;
+	private boolean easy = false;
 	private boolean sync = false;
 	private final EnumSet<Handicap> disabled = EnumSet.noneOf(Handicap.class);
 	private int timerSeconds = 600;
@@ -66,6 +68,7 @@ public final class HandicapState {
 				if (data != null) {
 					state.timerEnabled = data.timerEnabled;
 					state.keepOnDeath = data.keepOnDeath;
+					state.easy = data.easy;
 					state.sync = data.sync;
 					if (data.disabled != null) {
 						for (String id : data.disabled) {
@@ -133,6 +136,7 @@ public final class HandicapState {
 		data.timerEnabled = timerEnabled;
 		data.stacking = stacking();
 		data.keepOnDeath = keepOnDeath;
+		data.easy = easy;
 		data.sync = sync;
 		for (Handicap d : disabled) {
 			data.disabled.add(d.id);
@@ -320,6 +324,14 @@ public final class HandicapState {
 
 	public void setKeepOnDeath(boolean keep) {
 		this.keepOnDeath = keep;
+	}
+
+	public boolean easy() {
+		return easy;
+	}
+
+	public void setEasy(boolean easy) {
+		this.easy = easy;
 	}
 
 	public boolean timerEnabled() {

@@ -33,6 +33,7 @@ public class HandicapSettingsScreen extends Screen {
 	private Button sync;
 	private StepSlider stacking;
 	private Button death;
+	private Button easy;
 	private StepSlider timer;
 	private StepSlider duration;
 	private Button descriptions;
@@ -63,7 +64,7 @@ public class HandicapSettingsScreen extends Screen {
 		this.inWorld = inWorld;
 		this.editRules = editRules;
 		position = background = list = hud = language = null;
-		sync = death = permission = descriptions = null;
+		sync = death = easy = permission = descriptions = null;
 		scale = stacking = timer = duration = null;
 		int y = Math.max(32, this.height / 2 - 70);
 		String[] tabs = {"Display", "Game rules", "Server"};
@@ -120,6 +121,8 @@ public class HandicapSettingsScreen extends Screen {
 			y += 22;
 			death = rule(editRules, locked, left, y, "On: players keep their handicaps when they die. Off: dying removes all of them.",
 				b -> send("death", ClientState.keepOnDeath() ? 0 : 1));
+			easy = rule(editRules, locked, left + 160, y, "On: vision handicaps, Spatial Disorientation and Parkinson's come in 30-second episodes with breaks of 1 to 2 minutes. Other handicaps don't change.",
+				b -> send("easy", ClientState.easy() ? 0 : 1));
 			y += 22;
 			Button disabled = addRenderableWidget(Button.builder(Component.literal("Disabled handicaps..."), b -> this.minecraft.setScreen(new HandicapListScreen(this)))
 				.bounds(left, y, 150, 20)
@@ -195,6 +198,7 @@ public class HandicapSettingsScreen extends Screen {
 		label(list, "List", HandicapConfig.coloredNames() ? "Colored text" : "Dots");
 		label(sync, "Synchronization", ClientState.sync() ? "On" : "Off");
 		label(death, "Keep on death", ClientState.keepOnDeath() ? "On" : "Off");
+		label(easy, "Easy mode", ClientState.easy() ? "On" : "Off");
 		if (stacking != null) {
 			stacking.sync(!ClientState.stacking() ? 0 : ClientState.maxHandicaps == 0 ? 1 : ClientState.maxHandicaps);
 			timer.sync(ClientState.timer < 0 ? 0 : ClientState.interval);

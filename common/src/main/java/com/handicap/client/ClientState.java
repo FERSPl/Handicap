@@ -74,6 +74,14 @@ public final class ClientState {
 		return (flags & 256) != 0;
 	}
 
+	public static boolean easy() {
+		return (flags & 512) != 0;
+	}
+
+	public static boolean episodesPaused() {
+		return (flags & 1024) != 0;
+	}
+
 	public static boolean stacking() {
 		return (flags & 8) != 0;
 	}
