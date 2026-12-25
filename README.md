@@ -36,7 +36,7 @@ You can also choose which handicaps to apply using commands, customize the timer
 ### Features
 
 - 🎭 **67 unique handicaps** that change the way you play.
-- ⏳ **A new random handicap every 10 minutes**, with stacking, max and duration all adjustable in the settings menu.
+- ⏳ **A new random handicap every 10 minutes**, with stacking and duration all adjustable in the settings menu.
 - 🔗 **Synchronization** — turn it on and every player shares the same handicaps: when one gets or loses a handicap, everyone does.
 - 🎒 **Inventory panel and on-screen list** — see your handicaps, what they do and the time left. The backtick (`) key or */handicap settings* opens the settings.
 - 🌍 **Translated** into English, French and Spanish. The mod follows your Minecraft language, or you can pick one in the settings.
@@ -48,19 +48,26 @@ You can also choose which handicaps to apply using commands, customize the timer
 
 By default, only **operators** can use `/handicap`, except in singleplayer where the host always can. You can change this in the config screen or in `handicap.json` (see [Configuration](#configuration)).
 
+**Players**
+
 | Command | Description |
 |---|---|
-| `/handicap give <players> <handicap\|all\|random>` | Give a specific handicap, a random handicap, or all handicaps. |
-| `/handicap clear` | Remove all your handicaps. |
-| `/handicap clear <players>` | Remove all handicaps from selected players. |
-| `/handicap clear <players> <handicap\|all\|random>` | Remove a specific handicap, a random handicap, or all handicaps. |
-| `/handicap list <players>` | List the selected players' handicaps. |
-| `/handicap next <players>` | Skip the timer and assign the next random handicap. |
-| `/handicap settings` | Open settings menu. |
-| `/handicap settings stacking [true\|false]` | Enable or disable stacking. When disabled, a new handicap replaces the previous one. `give all` still gives every handicap. |
-| `/handicap settings timer [off\|<minutes>]` | Show the timer, turn it off, or set the interval in minutes. |
-| `/handicap settings max [off\|<count>]` | Limit how many handicaps a player can have. The oldest one is removed when a new one goes over the limit. Off by default. |
-| `/handicap settings duration [off\|<minutes>]` | Each handicap wears off on its own after that many minutes. Off by default. |
+| `/handicap give <players> <handicap\|all\|random>` | Give handicaps. |
+| `/handicap clear [players] [handicap\|all\|random]` | Remove handicaps (all of yours if nothing is given). |
+| `/handicap list <players>` | List a player's handicaps. |
+| `/handicap next <players>` | Skip the timer and give the next handicap. |
+
+**Settings**: `/handicap settings <setting> <value>`, or `/handicap settings` alone to open the menu.
+
+| Setting | Values | What it does |
+|---|---|---|
+| `timer` | `off`, `<minutes>` | Time between two handicaps. |
+| `duration` | `off`, minutes | Each handicap wears off after that time. |
+| `stacking` | `off`, `on`, number | Off: a new handicap replaces the previous one. A number is the most handicaps a player can have. |
+| `death` | `true`, `false` | Keep handicaps when you die. |
+| `easy` | `true`, `false` | On: the toughest vision and control handicaps come in 30-second episodes, with breaks of 1 to 2 minutes. Off by default. |
+| `disable` / `enable` | `<handicap>`, `all` | Turn a handicap off or on for the world. |
+| `disabled` | – | List the disabled handicaps. |
 
 Replace `<handicap>` with an ID from the table below.
 
@@ -75,7 +82,7 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 
 | # | Handicap | ID | Effect |
 |---:|---|---|---|
-| 1 | Blind | `blind` | Permanent blindness. |
+| 1 | Blind | `blind` | You can barely see anything. |
 | 2 | Color Blind | `color_blind` | You see in black and white. |
 | 3 | Deaf | `deaf` | You cannot hear anything; subtitles are enabled automatically. |
 | 4 | Diabetes | `diabetes` | Sugary food hurts you when eaten. |
@@ -92,7 +99,7 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 | 15 | Asthma | `asthma` | Sprinting for too long leaves you out of breath. |
 | 16 | Cerebral Palsy | `cerebral_palsy` | Random involuntary movements. |
 | 17 | Narcolepsy | `narcolepsy` | You randomly fall asleep. |
-| 18 | Parkinson's | `parkinsons` | Your crosshair shakes constantly. |
+| 18 | Parkinson's | `parkinsons` | Your crosshair shakes. |
 | 19 | Pollen Allergy | `pollen_allergy` | Nearby flowers poison you. |
 | 20 | Insomnia | `insomnia` | You cannot sleep. |
 | 21 | Arthritis | `arthritis` | Mining and attacking are slower. |
@@ -102,11 +109,11 @@ The timer and the duration are measured in minutes. For example, `0.5` means eve
 | 25 | Vertigo | `vertigo` | The world randomly starts to spin. |
 | 26 | Scoliosis | `scoliosis` | Your view is permanently tilted. |
 | 27 | Kleptomania | `kleptomania` | You cannot drop items. |
-| 28 | Lactose Intolerance | `lactose_intolerance` | Drinking milk kills you instantly. |
+| 28 | Lactose Intolerance | `lactose_intolerance` | You are allergic to milk. |
 | 29 | Anosognosia | `anosognosia` | You cannot see your own handicaps. |
 | 30 | Paraplegia | `paraplegia` | You cannot jump or sprint. |
 | 31 | Reduced Mobility | `reduced_mobility` | You move more slowly. |
-| 32 | Celiac Disease | `celiac` | Bread and cookies make you sick. |
+| 32 | Celiac Disease | `celiac` | You are allergic to bread and cookies. |
 | 33 | Tinnitus | `tinnitus` | A ringing noise plays from time to time. |
 | 34 | Muscle Weakness | `muscle_weakness` | Your melee damage is reduced. |
 | 35 | Respiratory Failure | `respiratory_failure` | You run out of air much faster underwater. |
