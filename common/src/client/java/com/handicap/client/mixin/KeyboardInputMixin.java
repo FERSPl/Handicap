@@ -1,7 +1,7 @@
 package com.handicap.client.mixin;
 
 import com.handicap.Handicap;
-import com.handicap.client.ClientState;
+import com.handicap.client.ClientEffects;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputMixin {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void handicap$swapLeftRight(CallbackInfo ci) {
-		if (!ClientState.has(Handicap.SPATIAL_DISORIENTATION)) {
+		if (!ClientEffects.active(Handicap.SPATIAL_DISORIENTATION)) {
 			return;
 		}
 		ClientInput input = (ClientInput) (Object) this;

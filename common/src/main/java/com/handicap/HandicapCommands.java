@@ -108,6 +108,10 @@ public final class HandicapCommands {
 					.executes(guard(HandicapCommands::deathStatus))
 					.then(Commands.argument("keep", BooleanArgument.bool())
 						.executes(guard(HandicapCommands::deathSet))))
+				.then(Commands.literal("easy")
+					.executes(guard(HandicapCommands::easyStatus))
+					.then(Commands.argument("easy", BooleanArgument.bool())
+						.executes(guard(HandicapCommands::easySet))))
 				.then(Commands.literal("timer")
 					.executes(guard(HandicapCommands::timerStatus))
 					.then(Commands.literal("off")
@@ -288,9 +292,9 @@ public final class HandicapCommands {
 		String timer = s.timerEnabled() ? "every " + formatDuration(s.timerSeconds()) : "off";
 		String duration = s.durationSeconds() > 0 ? formatDuration(s.durationSeconds()) : "off";
 		final String text = "Timer: " + timer + " | Stacking: " + stackingName(s) + " | Duration: " + duration
-			+ " | Keep on death: " + s.keepOnDeath();
+			+ " | Keep on death: " + s.keepOnDeath() + " | Easy mode: " + s.easy();
 		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
-		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|duration|death|disable|enable|disabled>"), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings <timer|stacking|duration|death|easy|disable|enable|disabled>"), false);
 		return 1;
 	}
 
@@ -349,6 +353,35 @@ public final class HandicapCommands {
 		final String text = keep
 			? "Keep on death turned on: players now keep their handicaps when they die."
 			: "Keep on death turned off: players now lose all their handicaps when they die.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
+		return 1;
+	}
+
+	private static int easyStatus(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		final String text = HandicapManager.state().easy()
+			? "Easy mode is on: the toughest permanent handicaps come in short episodes."
+			: "Easy mode is off: permanent handicaps never pause.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+		ctx.getSource().sendSuccess(() -> Component.literal("Usage: /handicap settings easy <true|false>"), false);
+		return 1;
+	}
+
+	private static int easySet(CommandContext<CommandSourceStack> ctx) {
+		if (!ready(ctx)) {
+			return 0;
+		}
+		boolean easy = BooleanArgument.getBool(ctx, "easy");
+		HandicapManager.state().setEasy(easy);
+		HandicapManager.state().save();
+		for (ServerPlayer p : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+			HandicapManager.refresh(p);
+		}
+		final String text = easy
+			? "Easy mode turned on: the toughest permanent handicaps now come in short episodes."
+			: "Easy mode turned off: permanent handicaps never pause.";
 		ctx.getSource().sendSuccess(() -> Component.literal(text), true);
 		return 1;
 	}

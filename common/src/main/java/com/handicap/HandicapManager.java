@@ -58,6 +58,7 @@ public final class HandicapManager {
 		int windedSeconds;
 		int narcoSeconds;
 		boolean blindApplied;
+		int episode;
 		int hypoSeconds;
 		int idleSeconds;
 		int numbSeconds;
@@ -175,6 +176,7 @@ public final class HandicapManager {
 		switch (key) {
 			case "stacking" -> state.setMaxHandicaps(value <= 0 ? 1 : value == 1 ? 0 : value);
 			case "death" -> state.setKeepOnDeath(value == 1);
+			case "easy" -> state.setEasy(value == 1);
 			case "timer" -> {
 				if (value <= 0) {
 					state.setTimerEnabled(false);
@@ -409,12 +411,23 @@ public final class HandicapManager {
 		if (tick % 20 == 0) {
 			for (ServerPlayer p : new ArrayList<>(players)) {
 				tickDurations(p);
+				tickEpisode(p);
 				tickPlayer(p);
 			}
 		}
 		if (tick % 6000 == 0) {
 			state.save();
 		}
+	}
+
+	private static boolean paused(Runtime rt) {
+		return state.easy() && rt.episode < 0;
+	}
+
+	private static void tickEpisode(ServerPlayer p) {
+		Runtime rt = RUNTIME.computeIfAbsent(p.getUUID(), k -> new Runtime());
+		boolean running = state.easy() && state.get(p.getUUID()).stream().anyMatch(Episodes.HANDICAPS::contains);
+		rt.episode = running ? Episodes.next(rt.episode, p.getRandom()) : 0;
 	}
 
 	private static void tickPlayer(ServerPlayer p) {
@@ -487,7 +500,7 @@ public final class HandicapManager {
 			p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 180, 0, false, false, false));
 			overlay(p, Component.literal("You fall asleep... Zzz..."));
 		}
-		if (set.contains(Handicap.BLIND)) {
+		if (set.contains(Handicap.BLIND) && !paused(rt)) {
 			p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 260, 0, false, false, false));
 			rt.blindApplied = true;
 		} else if (rt.blindApplied) {
@@ -629,7 +642,7 @@ public final class HandicapManager {
 		}
 
 		int flags = (HandicapConfig.permissionLevel() == 0 ? 64 : 0) | (state.sync() ? 32 : 0) | (rt.ocdType != 0 ? 16 : 0) | (seizing ? 1 : 0) | (rt.narcoSeconds > 0 ? 2 : 0) | (HandicapConfig.showDescriptions() ? 4 : 0)
-			| (state.stacking() ? 8 : 0) | (state.keepOnDeath() ? 256 : 0);
+			| (state.stacking() ? 8 : 0) | (state.keepOnDeath() ? 256 : 0) | (state.easy() ? 512 : 0) | (paused(rt) ? 1024 : 0);
 		int timer = state.timerEnabled() ? state.ticksRemaining() : -1;
 		if (HandicapMod.platform().canSend(p)) {
 			rt.lastSync = new SyncPayload(state.get(p.getUUID()), flags, timer, state.timerSeconds(), state.maxHandicaps(), state.durationSeconds(), state.disabled());
