@@ -19,6 +19,7 @@
 		"GameRendererAccessor",
 		"StiffNeckMixin",
 		"GameRendererTiltMixin",
+		"GameRendererReachMixin",
 		"PostEffectFallbackMixin",
 		"MultiPlayerGameModeMixin",
 		"LanguageMixin"
