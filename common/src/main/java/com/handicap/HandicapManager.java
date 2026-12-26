@@ -446,7 +446,7 @@ public final class HandicapManager {
 			}
 			p.refreshDimensions();
 		}
-		setModifier(p, Attributes.MAX_HEALTH, "short_health", -10.0, AttributeModifier.Operation.ADDITION, isShort);
+		setModifier(p, Attributes.MAX_HEALTH, "short_health", -10.0, AttributeModifier.Operation.ADDITION, false);
 
 		boolean arthritis = set.contains(Handicap.ARTHRITIS);
 		setModifier(p, Attributes.ATTACK_SPEED, "arthritis_attack", -0.35, AttributeModifier.Operation.MULTIPLY_TOTAL, arthritis);
