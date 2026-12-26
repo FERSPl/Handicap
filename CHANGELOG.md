@@ -17,6 +17,8 @@
   - `/handicap settings stacking <off|on|number>` replaces `/handicap settings max`, which is removed. `true` and `false` still work.
 - **Settings menu**
   - Stacking, Timer, Duration and HUD scale are now sliders.
+- **Short**
+  - No longer takes away half of your hearts.
 - **Lactose Intolerance**
   - New description: "You are allergic to milk".
 - **Celiac Disease**
