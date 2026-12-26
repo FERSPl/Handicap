@@ -440,7 +440,7 @@ public final class HandicapManager {
 		setModifier(p, Attributes.BLOCK_INTERACTION_RANGE, "short_block_reach", -1.0, AttributeModifier.Operation.ADD_VALUE, isShort);
 		setModifier(p, Attributes.ENTITY_INTERACTION_RANGE, "short_entity_reach", -0.75, AttributeModifier.Operation.ADD_VALUE, isShort);
 		setModifier(p, Attributes.JUMP_STRENGTH, "short_jump", -0.55, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, isShort);
-		setModifier(p, Attributes.MAX_HEALTH, "short_health", -10.0, AttributeModifier.Operation.ADD_VALUE, isShort);
+		setModifier(p, Attributes.MAX_HEALTH, "short_health", -10.0, AttributeModifier.Operation.ADD_VALUE, false);
 
 		boolean arthritis = set.contains(Handicap.ARTHRITIS);
 		setModifier(p, Attributes.BLOCK_BREAK_SPEED, "arthritis_mining", -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, arthritis);
