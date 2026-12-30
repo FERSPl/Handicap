@@ -1,0 +1,59 @@
+name: modrinth-one
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      loader:
+        type: string
+        required: true
+      mc:
+        type: string
+        required: true
+      versions:
+        type: string
+        default: ""
+      loaders:
+        type: string
+        default: ""
+      wait:
+        type: number
+        default: 90
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait before uploading
+        run: sleep ${{ inputs.wait }}
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download the jar from the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" \
+            --pattern "handicap-${{ inputs.loader }}-*+mc${{ inputs.mc }}.jar" --dir dist
+          test "$(ls dist | wc -l)" -eq 1
+          ls dist
+
+      - uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ViCIqkPV
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-unfeature-mode: none
+          files: dist/*.jar
+          name: v${{ inputs.tag }} ${{ inputs.loader }} ${{ inputs.mc }}
+          version: ${{ inputs.tag }}+${{ inputs.loader }}+mc${{ inputs.mc }}
+          version-type: release
+          changelog-file: CHANGELOG.md
+          loaders: ${{ inputs.loaders || inputs.loader }}
+          game-versions: ${{ inputs.versions || inputs.mc }}
+          game-version-filter: releases
+          retry-attempts: 0
