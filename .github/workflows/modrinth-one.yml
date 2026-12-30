@@ -49,8 +49,8 @@ jobs:
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-unfeature-mode: none
           files: dist/*.jar
-          name: v${{ inputs.tag }} ${{ inputs.loader }} ${{ inputs.mc }}
-          version: ${{ inputs.tag }}-${{ inputs.loader }}-mc${{ inputs.mc }}
+          name: v${{ inputs.tag }}-${{ inputs.loader }}-${{ inputs.mc }}
+          version: v${{ inputs.tag }}-${{ inputs.loader }}-${{ inputs.mc }}
           version-type: release
           changelog-file: CHANGELOG.md
           loaders: ${{ inputs.loaders || inputs.loader }}
