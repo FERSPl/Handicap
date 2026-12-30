@@ -50,7 +50,7 @@ jobs:
           modrinth-unfeature-mode: none
           files: dist/*.jar
           name: v${{ inputs.tag }} ${{ inputs.loader }} ${{ inputs.mc }}
-          version: ${{ inputs.tag }}+${{ inputs.loader }}+mc${{ inputs.mc }}
+          version: ${{ inputs.tag }}-${{ inputs.loader }}-mc${{ inputs.mc }}
           version-type: release
           changelog-file: CHANGELOG.md
           loaders: ${{ inputs.loaders || inputs.loader }}
